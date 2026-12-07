@@ -136,6 +136,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 </style>
 </head>
 <body>
+<div id="warn" role="alert" style="display:none;background:#c42a22;color:#fff;padding:14px 16px;font-size:15px;line-height:1.5;text-align:center"></div>
 <main class="app">
   <div class="bar">
     <div class="mnav">
@@ -258,7 +259,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 <script>
 {
 const T={
- ar:{subs:"الاشتراكات",subsHelp:"كل اشتراك بينزل لحاله كمصروف بيوم الدفع من كل شهر. إذا حذفت قيد منهن، ما بيرجع ينزل.",subName:"اسم الاشتراك، مثلاً Adobe",subAmtPh:"المبلغ",subDayPh:"يوم الدفع (1–28)",addSub:"ضيف الاشتراك",subsMonthly:"الاشتراكات الشهرية",subEvery:d=>`كل شهر بيوم ${d}`,subsCount:(n,v)=>n?`${n} · ${v} بالشهر`:"ما في",subBad:"اكتب الاسم والمبلغ ويوم بين 1 و28.",kSave:"ادّخار",tSave:"ادّخار",allSaved:"مجموع الادّخار لهلق",savedAll:"الادّخار من الأول",all:"الكل",meQ:"مين عم يستعمل هالموبايل؟",meSub:"كل شي بتسجّله بينكتب باسمك. لما تدمجوا نسخكم، بتعرفوا شو لمين.",otherPh:"أو اكتب اسم تاني",ok:"تمام",meLbl:"صاحب هالجهاز",colP:"لمين",restoredFrom:(n,w)=>`انضاف ${n} قيد${w?" من "+w:""}`,gap:"باقي من دخل هالشهر",subIn:"دخل",subSpent:"مصروف",subAside:"مدّخر",ledger:"الدفتر",byCat:"حسب النوع",addBtn:"+ سجّل",kOut:"مصروف",kIn:"دخل",category:"النوع",from:"من مين؟",noteDate:"ملاحظة وتاريخ",save:"احفظ",menu:"القائمة",
+ ar:{noStore:"⚠ هالمتصفح ما عم يخلّي التطبيق يحفظ، فكل شي بتسجّليه رح يختفي. افتحي الرابط بـ Chrome نفسه (مو من جوّا واتساب أو تلغرام)، ونزّليه من ⋮ ← Add to home screen، وافتحيه دايماً من أيقونته.",notInstalled:"لحتى ما تضيع قيودك: نزّل التطبيق من ⋮ ← Add to home screen وافتحه دايماً من الأيقونة.",subs:"الاشتراكات",subsHelp:"كل اشتراك بينزل لحاله كمصروف بيوم الدفع من كل شهر. إذا حذفت قيد منهن، ما بيرجع ينزل.",subName:"اسم الاشتراك، مثلاً Adobe",subAmtPh:"المبلغ",subDayPh:"يوم الدفع (1–28)",addSub:"ضيف الاشتراك",subsMonthly:"الاشتراكات الشهرية",subEvery:d=>`كل شهر بيوم ${d}`,subsCount:(n,v)=>n?`${n} · ${v} بالشهر`:"ما في",subBad:"اكتب الاسم والمبلغ ويوم بين 1 و28.",kSave:"ادّخار",tSave:"ادّخار",allSaved:"مجموع الادّخار لهلق",savedAll:"الادّخار من الأول",all:"الكل",meQ:"مين عم يستعمل هالموبايل؟",meSub:"كل شي بتسجّله بينكتب باسمك. لما تدمجوا نسخكم، بتعرفوا شو لمين.",otherPh:"أو اكتب اسم تاني",ok:"تمام",meLbl:"صاحب هالجهاز",colP:"لمين",restoredFrom:(n,w)=>`انضاف ${n} قيد${w?" من "+w:""}`,gap:"باقي من دخل هالشهر",subIn:"دخل",subSpent:"مصروف",subAside:"مدّخر",ledger:"الدفتر",byCat:"حسب النوع",addBtn:"+ سجّل",kOut:"مصروف",kIn:"دخل",category:"النوع",from:"من مين؟",noteDate:"ملاحظة وتاريخ",save:"احفظ",menu:"القائمة",
   pdf:"تقرير PDF",pdfSub:"للشهر المعروض",backup:"نسخة احتياطية",backupSub:"ابعتها للابتوب",restore:"استرجاع",restoreSub:"من ملف نسخة",copy:"انسخ الجدول",langLbl:"اللغة",
   rate:"كم ليرة بالدولار",income:"الدخل المتوقع ($)",ph:"ملاحظة (اختياري)",fromPh:"مثلاً اسم الزبون",syp:"ل.س",aed:"د.إ",aedRate:"كم درهم بالدولار",over:"ناقص ",
   hintNoInc:e=>`ما في دخل مسجّل لسا، فالحساب على الدخل المتوقع ⁦${e}⁩.`,
@@ -268,7 +269,7 @@ const T={
   connecting:"عم يتصل…",localOnly:"محفوظ على هالجهاز، وبيشتغل بلا إنترنت.",unreach:"ما قدرنا نوصل لبياناتك لسا.",unavail:"البيانات المحفوظة مو متاحة",
   prev:"الشهر اللي قبل",next:"الشهر اللي بعد",restored:n=>`انضاف ${n} قيد`,badFile:"الملف مو نسخة صحيحة",pdfBlocked:"الطباعة مو متاحة هون",
   repTitle:m=>`مصاريف ودخل ${m}`,colDate:"التاريخ",colType:"النوع",colCat:"البند",colWho:"من مين / ملاحظة",colAmt:"المبلغ",colUsd:"بالدولار",tIn:"دخل",tOut:"مصروف",today:"اليوم"},
- en:{subs:"Subscriptions",subsHelp:"Each subscription logs itself as an expense on its payment day every month. If you delete one of those entries, it won't come back.",subName:"Subscription name, e.g. Adobe",subAmtPh:"Amount",subDayPh:"Payment day (1–28)",addSub:"Add subscription",subsMonthly:"Monthly subscriptions",subEvery:d=>`every month on day ${d}`,subsCount:(n,v)=>n?`${n} · ${v} a month`:"none",subBad:"Add a name, an amount and a day from 1 to 28.",kSave:"Saving",tSave:"Saving",allSaved:"Total saved so far",savedAll:"Saved since the start",all:"All",meQ:"Who uses this phone?",meSub:"Everything you log is saved under your name, so when you merge backups you know whose is whose.",otherPh:"or type another name",ok:"Done",meLbl:"This device belongs to",colP:"Whose",restoredFrom:(n,w)=>`Added ${n} entries${w?" from "+w:""}`,gap:"Left of this month's income",subIn:"In",subSpent:"Spent",subAside:"Set aside",ledger:"Ledger",byCat:"By category",addBtn:"+ Add",kOut:"Expense",kIn:"Income",category:"Category",from:"From whom?",noteDate:"Note and date",save:"Save",menu:"Menu",
+ en:{noStore:"⚠ This browser isn't letting the app save, so anything you log will disappear. Open the link in Chrome itself (not inside WhatsApp or Telegram), install it from ⋮ → Add to home screen, and always open it from its icon.",notInstalled:"So your entries stay safe: install the app from ⋮ → Add to home screen and always open it from the icon.",subs:"Subscriptions",subsHelp:"Each subscription logs itself as an expense on its payment day every month. If you delete one of those entries, it won't come back.",subName:"Subscription name, e.g. Adobe",subAmtPh:"Amount",subDayPh:"Payment day (1–28)",addSub:"Add subscription",subsMonthly:"Monthly subscriptions",subEvery:d=>`every month on day ${d}`,subsCount:(n,v)=>n?`${n} · ${v} a month`:"none",subBad:"Add a name, an amount and a day from 1 to 28.",kSave:"Saving",tSave:"Saving",allSaved:"Total saved so far",savedAll:"Saved since the start",all:"All",meQ:"Who uses this phone?",meSub:"Everything you log is saved under your name, so when you merge backups you know whose is whose.",otherPh:"or type another name",ok:"Done",meLbl:"This device belongs to",colP:"Whose",restoredFrom:(n,w)=>`Added ${n} entries${w?" from "+w:""}`,gap:"Left of this month's income",subIn:"In",subSpent:"Spent",subAside:"Set aside",ledger:"Ledger",byCat:"By category",addBtn:"+ Add",kOut:"Expense",kIn:"Income",category:"Category",from:"From whom?",noteDate:"Note and date",save:"Save",menu:"Menu",
   pdf:"PDF report",pdfSub:"for the month shown",backup:"Backup file",backupSub:"send it to the laptop",restore:"Restore",restoreSub:"from a backup file",copy:"Copy table",langLbl:"Language",
   rate:"SYP per 1 USD",income:"Expected income ($)",ph:"Note (optional)",fromPh:"e.g. client name",syp:"SYP",aed:"AED",aedRate:"AED per 1 USD",over:"short ",
   hintNoInc:e=>`No income logged yet, so this uses the expected ${e}.`,
@@ -305,7 +306,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 const pad=n=>String(n).padStart(2,"0");
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
-const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{const j=JSON.stringify(v);localStorage.setItem(k,j);return localStorage.getItem(k)===j}catch(e){return false}}};
 
 let lang=ls.get("exp.lang","ar");
 const t=k=>T[lang][k];
@@ -339,7 +340,7 @@ function applyLang(){
   const rtl=lang==="ar";$("prev").textContent=rtl?"›":"‹";$("next").textContent=rtl?"‹":"›";
   $("prev").setAttribute("aria-label",t("prev"));$("next").setAttribute("aria-label",t("next"));
   document.querySelector('[data-cur=SYP]').textContent=t("syp");$("aedBtn").textContent=t("aed");$("undo").textContent=t("undo");
-  if(statusKey)$("status").textContent=t(statusKey);
+  if(statusKey)$("status").textContent=t(statusKey);if(warnKey)showWarn(warnKey);
   chips();render();conv();
 }
 function chips(){
@@ -419,11 +420,13 @@ function renderSubs(){
   const tot=subs.reduce((a,x)=>a+subUsd(x),0);$("subsInfo").textContent=t("subsCount")(subs.length,fmtUSD(tot));
   for(const b of document.querySelectorAll("#subCur button"))b.setAttribute("aria-pressed",b.dataset.cur===subCur);
 }
-const local={load(){rows=ls.get("exp.rows",[]);settings=Object.assign(settings,ls.get("exp.set",{}))},save(){ls.set("exp.rows",rows);ls.set("exp.set",settings)}};
+let warnKey="";
+function showWarn(k){warnKey=k;const w=$("warn");if(!k){w.style.display="none";return}w.textContent=t(k);w.style.display="block"}
+const local={load(){rows=ls.get("exp.rows",[]);settings=Object.assign(settings,ls.get("exp.set",{}))},save(){const ok=ls.set("exp.rows",rows);ls.set("exp.set",settings);if(!ok)showWarn("noStore");return ok}};
 async function addRow(r){
   const id=r.id||("e"+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
   if(db){const body=Object.assign({},r);delete body.id;await db.collection("expenses").doc(id).set(body);return}
-  rows.push(Object.assign({},r,{id}));local.save();render();
+  rows.push(Object.assign({},r,{id}));if(!local.save()){rows=rows.filter(x=>x.id!==id);render();throw new Error("store")}render();
 }
 async function delRow(id){
   if(db){await db.collection("expenses").doc(id).delete();return}
@@ -539,7 +542,12 @@ setStatus("connecting");
 const loadT=setTimeout(()=>{if(mode==="loading")setStatus("unreach")},10000);
 (async()=>{
   let d=null;try{d=window.claude&&window.claude.use?await window.claude.use("db"):null}catch(e){d=null}
-  if(!d){mode="local";clearTimeout(loadT);setStatus("localOnly");if(!me)openMe();runSubs();return}
+  if(!d){mode="local";clearTimeout(loadT);setStatus("localOnly");
+    const okStore=ls.set("exp.probe",Date.now());
+    const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+    if(!okStore)showWarn("noStore");else if(!standalone)showWarn("notInstalled");
+    try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+    if(!me)openMe();runSubs();return}
   db=d;mode="db";rows=[];$("pdf").hidden=true;$("backup").hidden=true;render();
   db.collection("expenses").orderBy("date","desc").limit(1000).onSnapshot(snap=>{
     rows=snap.docs.map(s=>Object.assign({id:s.id},s.data()));if(!snap.metadata.fromCache)setTimeout(runSubs,0);
