@@ -65,6 +65,11 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 .item .a b{display:block;font-weight:700}
 .item .a small{display:block;color:var(--faint);font-size:12px}
 .item.in .a b{color:var(--in)}
+.item.sv .a b{color:#e6d3b8}
+.cover .left{margin-bottom:14px}
+.savebar{display:flex;justify-content:space-between;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:12px}
+.savebar span{color:var(--soft);font-size:14px}
+.savebar b{font-size:20px;font-weight:800;color:#e6d3b8}
 .empty{color:var(--soft);text-align:center;padding:40px 12px;font-size:15px}
 
 .ch{font-size:13px;color:var(--faint);margin:18px 2px 6px;display:flex;justify-content:space-between}
@@ -84,6 +89,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 .seg button{height:42px;border-radius:9px;font-weight:600;color:var(--soft)}
 .seg button[aria-pressed=true]{background:var(--panel2);color:var(--ink)}
 #kind button[data-kind=in][aria-pressed=true]{color:var(--in)}
+#kind button[data-kind=save][aria-pressed=true]{color:#e6d3b8}
 .amtrow{display:grid;grid-template-columns:minmax(0,1fr) 156px;gap:10px;margin-top:16px;align-items:center}
 .amt{width:100%;height:64px;background:var(--bg);border:1px solid var(--line);border-radius:14px;color:var(--ink);font:800 32px Manrope,sans-serif;padding:0 14px;direction:ltr;text-align:center}
 .conv{font-size:13px;color:var(--soft);min-height:20px;margin:6px 2px 0;text-align:center}
@@ -146,6 +152,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
       <div><span data-t="subAside"></span><b class="num" id="sAside">$0</b></div>
     </div>
   </section>
+  <div class="savebar"><span data-t="allSaved"></span><b class="num" id="sAll">$0</b></div>
 
   <div class="tabs" role="tablist">
     <button type="button" role="tab" id="tabL" aria-selected="true" data-t="ledger"></button>
@@ -164,6 +171,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
     <div class="seg" id="kind">
       <button type="button" data-kind="out" aria-pressed="true" data-t="kOut"></button>
       <button type="button" data-kind="in" aria-pressed="false" data-t="kIn"></button>
+      <button type="button" data-kind="save" aria-pressed="false" data-t="kSave"></button>
     </div>
     <div class="amtrow">
       <input class="amt" id="amt" inputmode="decimal" placeholder="0" aria-label="amount">
@@ -225,7 +233,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 <script>
 {
 const T={
- ar:{all:"الكل",meQ:"مين عم يستعمل هالموبايل؟",meSub:"كل شي بتسجّله بينكتب باسمك. لما تدمجوا نسخكم، بتعرفوا شو لمين.",otherPh:"أو اكتب اسم تاني",ok:"تمام",meLbl:"صاحب هالجهاز",colP:"لمين",restoredFrom:(n,w)=>`انضاف ${n} قيد${w?" من "+w:""}`,gap:"باقي من دخل هالشهر",subIn:"دخل",subSpent:"مصروف",subAside:"مدّخر",ledger:"الدفتر",byCat:"حسب النوع",addBtn:"+ سجّل",kOut:"مصروف",kIn:"دخل",category:"النوع",from:"من مين؟",noteDate:"ملاحظة وتاريخ",save:"احفظ",menu:"القائمة",
+ ar:{kSave:"ادّخار",tSave:"ادّخار",allSaved:"مجموع الادّخار لهلق",savedAll:"الادّخار من الأول",all:"الكل",meQ:"مين عم يستعمل هالموبايل؟",meSub:"كل شي بتسجّله بينكتب باسمك. لما تدمجوا نسخكم، بتعرفوا شو لمين.",otherPh:"أو اكتب اسم تاني",ok:"تمام",meLbl:"صاحب هالجهاز",colP:"لمين",restoredFrom:(n,w)=>`انضاف ${n} قيد${w?" من "+w:""}`,gap:"باقي من دخل هالشهر",subIn:"دخل",subSpent:"مصروف",subAside:"مدّخر",ledger:"الدفتر",byCat:"حسب النوع",addBtn:"+ سجّل",kOut:"مصروف",kIn:"دخل",category:"النوع",from:"من مين؟",noteDate:"ملاحظة وتاريخ",save:"احفظ",menu:"القائمة",
   pdf:"تقرير PDF",pdfSub:"للشهر المعروض",backup:"نسخة احتياطية",backupSub:"ابعتها للابتوب",restore:"استرجاع",restoreSub:"من ملف نسخة",copy:"انسخ الجدول",langLbl:"اللغة",
   rate:"كم ليرة بالدولار",income:"الدخل المتوقع ($)",ph:"ملاحظة (اختياري)",fromPh:"مثلاً اسم الزبون",syp:"ل.س",aed:"د.إ",aedRate:"كم درهم بالدولار",over:"ناقص ",
   hintNoInc:e=>`ما في دخل مسجّل لسا، فالحساب على الدخل المتوقع ⁦${e}⁩.`,
@@ -235,7 +243,7 @@ const T={
   connecting:"عم يتصل…",localOnly:"محفوظ على هالجهاز، وبيشتغل بلا إنترنت.",unreach:"ما قدرنا نوصل لبياناتك لسا.",unavail:"البيانات المحفوظة مو متاحة",
   prev:"الشهر اللي قبل",next:"الشهر اللي بعد",restored:n=>`انضاف ${n} قيد`,badFile:"الملف مو نسخة صحيحة",pdfBlocked:"الطباعة مو متاحة هون",
   repTitle:m=>`مصاريف ودخل ${m}`,colDate:"التاريخ",colType:"النوع",colCat:"البند",colWho:"من مين / ملاحظة",colAmt:"المبلغ",colUsd:"بالدولار",tIn:"دخل",tOut:"مصروف",today:"اليوم"},
- en:{all:"All",meQ:"Who uses this phone?",meSub:"Everything you log is saved under your name, so when you merge backups you know whose is whose.",otherPh:"or type another name",ok:"Done",meLbl:"This device belongs to",colP:"Whose",restoredFrom:(n,w)=>`Added ${n} entries${w?" from "+w:""}`,gap:"Left of this month's income",subIn:"In",subSpent:"Spent",subAside:"Set aside",ledger:"Ledger",byCat:"By category",addBtn:"+ Add",kOut:"Expense",kIn:"Income",category:"Category",from:"From whom?",noteDate:"Note and date",save:"Save",menu:"Menu",
+ en:{kSave:"Saving",tSave:"Saving",allSaved:"Total saved so far",savedAll:"Saved since the start",all:"All",meQ:"Who uses this phone?",meSub:"Everything you log is saved under your name, so when you merge backups you know whose is whose.",otherPh:"or type another name",ok:"Done",meLbl:"This device belongs to",colP:"Whose",restoredFrom:(n,w)=>`Added ${n} entries${w?" from "+w:""}`,gap:"Left of this month's income",subIn:"In",subSpent:"Spent",subAside:"Set aside",ledger:"Ledger",byCat:"By category",addBtn:"+ Add",kOut:"Expense",kIn:"Income",category:"Category",from:"From whom?",noteDate:"Note and date",save:"Save",menu:"Menu",
   pdf:"PDF report",pdfSub:"for the month shown",backup:"Backup file",backupSub:"send it to the laptop",restore:"Restore",restoreSub:"from a backup file",copy:"Copy table",langLbl:"Language",
   rate:"SYP per 1 USD",income:"Expected income ($)",ph:"Note (optional)",fromPh:"e.g. client name",syp:"SYP",aed:"AED",aedRate:"AED per 1 USD",over:"short ",
   hintNoInc:e=>`No income logged yet, so this uses the expected ${e}.`,
@@ -256,14 +264,16 @@ const CATS=[
   {k:"work",en:"Work & gear",ar:"الشغل",c:"#7aa08d"},
   {k:"lending",en:"Lent out",ar:"سلفة لحدا",c:"#9b7aa3"},
   {k:"other",en:"Other",ar:"غير شي",c:"#6f665c"},
-  {k:"debt",en:"Debt payment",ar:"سداد الدين",c:"#e6d3b8",aside:true},
-  {k:"house",en:"House savings",ar:"مصاري البيت",c:"#f4efe6",aside:true},
+  {k:"house",en:"House",ar:"مصاري البيت",c:"#f4efe6",aside:true},
+  {k:"emergency",en:"Emergency fund",ar:"طوارئ",c:"#e6d3b8",aside:true},
+  {k:"debt",en:"Debt payment",ar:"سداد الدين",c:"#cdbb9f",aside:true},
+  {k:"save_other",en:"Other saving",ar:"ادّخار تاني",c:"#b3a58e",aside:true},
   {k:"salary",en:"ICA salary",ar:"الراتب",c:"#4f9c84",inc:true},
   {k:"client",en:"MoCha client",ar:"زبون MoCha",c:"#7fc4ad",inc:true},
   {k:"events",en:"Weddings & events",ar:"عرس ومناسبة",c:"#a9dccb",inc:true},
   {k:"in_other",en:"Other income",ar:"دخل تاني",c:"#cfe9df",inc:true}
 ];
-const OUT=CATS.filter(c=>!c.inc),INC=CATS.filter(c=>c.inc);
+const OUT=CATS.filter(c=>!c.inc),INC=CATS.filter(c=>c.inc),SAVE=CATS.filter(c=>c.aside),SPEND=CATS.filter(c=>!c.inc&&!c.aside);
 const CAT=Object.fromEntries(CATS.map(c=>[c.k,c]));
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
@@ -276,7 +286,7 @@ const t=k=>T[lang][k];
 const cn=c=>c[lang];
 const loc=()=>lang==="ar"?"ar-SY-u-nu-latn":"en-GB";
 let rows=[],settings={rate:16000,aed:3.6725};
-let cur=ls.get("exp.cur","SYP"),kind="out",lastCat=ls.get("exp.lastCat",{out:"food",in:"salary"}),cat=lastCat.out;
+let cur=ls.get("exp.cur","SYP"),kind="out",lastCat=Object.assign({out:"food",in:"salary",save:"house"},ls.get("exp.lastCat",{})),cat=lastCat.out;
 let month=today().slice(0,7);let me=ls.get("exp.me","");let view="all";
 const whoOf=r=>r.who||me||"?";
 const vis=()=>view==="all"?rows:rows.filter(r=>whoOf(r)===view);
@@ -284,6 +294,8 @@ const people=()=>[...new Set([me,...rows.map(whoOf)].filter(x=>x&&x!=="?"))];
 let db=null,mode="loading",lastDeleted=null,toastT=null,statusKey="",armed=null;
 
 const isIn=r=>r.kind==="in"||!!(CAT[r.cat]&&CAT[r.cat].inc);
+const isSave=r=>!isIn(r)&&!!(CAT[r.cat]&&CAT[r.cat].aside);
+const typeOf=r=>isIn(r)?"in":isSave(r)?"save":"out";
 const catOf=r=>CAT[r.cat]||(isIn(r)?CAT.in_other:CAT.other);
 const usd=r=>r.cur==="USD"?Number(r.amount):r.cur==="AED"?Number(r.amount)/(settings.aed||3.6725):Number(r.amount)/(settings.rate||16000);
 const fmtUSD=v=>"$"+Math.round(v).toLocaleString("en-US");
@@ -305,7 +317,7 @@ function applyLang(){
   chips();render();conv();
 }
 function chips(){
-  const list=kind==="in"?INC:OUT;
+  const list=kind==="in"?INC:kind==="save"?SAVE:SPEND;
   $("chips").innerHTML=list.map(c=>`<button type="button" data-k="${c.k}" aria-pressed="${c.k===cat}"><span class="dot" style="background:${c.c}"></span>${esc(cn(c))}</button>`).join("");
 }
 function kinds(){for(const b of document.querySelectorAll("#kind button"))b.setAttribute("aria-pressed",b.dataset.kind===kind);$("fromBox").hidden=kind!=="in"}
@@ -341,12 +353,16 @@ function render(){
   $("ledger").innerHTML=keys.length?keys.map(d=>{
     const list=days[d].sort((a,b)=>(b.ts||0)-(a.ts||0));
     const dt=d===today()?t("today"):new Date(d+"T12:00:00").toLocaleDateString(loc(),{weekday:"long",day:"numeric",month:"long"});
-    const outDay=list.filter(r=>!isIn(r)).reduce((s,r)=>s+usd(r),0);
+    const outDay=list.filter(r=>typeOf(r)==="out").reduce((s,r)=>s+usd(r),0);
     return `<div class="day"><span>${esc(dt)}</span>${outDay?N("−"+fmtUSD(outDay)):""}</div>`+list.map(r=>{const p=isIn(r),c=catOf(r);const sub=[r.from,r.note].filter(Boolean).join(" · ");
-      return `<div class="item${p?" in":""}" data-id="${esc(r.id)}"><span class="dot" style="background:${c.c}"></span><span class="n">${esc(cn(c))}${showTag?`<span class="tag">${esc(whoOf(r))}</span>`:""}${sub?`<small>${esc(sub)}</small>`:""}</span><span class="a"><b>${N((p?"+":"")+fmtAmt(r.amount,r.cur))}</b>${r.cur!=="USD"?`<small>${N("≈ "+fmtUSD(usd(r)))}</small>`:""}</span></div>`}).join("")}).join(""):emptyHTML;
+      return `<div class="item${p?" in":isSave(r)?" sv":""}" data-id="${esc(r.id)}"><span class="dot" style="background:${c.c}"></span><span class="n">${esc(cn(c))}${showTag?`<span class="tag">${esc(whoOf(r))}</span>`:""}${sub?`<small>${esc(sub)}</small>`:""}</span><span class="a"><b>${N((p?"+":"")+fmtAmt(r.amount,r.cur))}</b>${r.cur!=="USD"?`<small>${N("≈ "+fmtUSD(usd(r)))}</small>`:""}</span></div>`}).join("")}).join(""):emptyHTML;
   const sec=(title,list,total)=>{const l=list.filter(c=>by[c.k]);if(!l.length)return"";const m=Math.max(...l.map(c=>by[c.k]));
     return `<div class="ch"><span>${esc(title)}</span>${N(fmtUSD(total))}</div>`+l.sort((a,b)=>by[b.k]-by[a.k]).map(c=>`<div class="crow"><span>${esc(cn(c))}</span><span class="track"><i style="width:${(by[c.k]/m*100).toFixed(1)}%;background:${c.c}"></i></span>${N(fmtUSD(by[c.k]))}</div>`).join("")};
-  $("cats").innerHTML=(sec(t("subIn"),INC,inc)+sec(t("subSpent"),OUT.filter(c=>!c.aside),spent)+sec(t("subAside"),OUT.filter(c=>c.aside),aside))||emptyHTML;
+  const allBy={};for(const r of vis())if(isSave(r)){const k=catOf(r).k;allBy[k]=(allBy[k]||0)+usd(r)}
+  const allSaved=Object.values(allBy).reduce((a,b)=>a+b,0);$("sAll").textContent=fmtUSD(allSaved);
+  const secAll=()=>{const l=SAVE.filter(c=>allBy[c.k]);if(!l.length)return"";const m=Math.max(...l.map(c=>allBy[c.k]));
+    return `<div class="ch"><span>${esc(t("savedAll"))}</span>${N(fmtUSD(allSaved))}</div>`+l.map(c=>`<div class="crow"><span>${esc(cn(c))}</span><span class="track"><i style="width:${(allBy[c.k]/m*100).toFixed(1)}%;background:${c.c}"></i></span>${N(fmtUSD(allBy[c.k]))}</div>`).join("")};
+  $("cats").innerHTML=((sec(t("subIn"),INC,inc)+sec(t("subSpent"),SPEND,spent)+sec(t("subAside"),SAVE,aside))||emptyHTML)+secAll();
   const names=[...new Set(rows.map(r=>r.from).filter(Boolean))].slice(0,50);
   $("names").innerHTML=names.map(n=>`<option value="${esc(n)}"></option>`).join("");
 }
@@ -391,7 +407,7 @@ $("tabL").addEventListener("click",()=>showTab(true));
 $("tabC").addEventListener("click",()=>showTab(false));
 $("lang").addEventListener("click",()=>{lang=lang==="ar"?"en":"ar";ls.set("exp.lang",lang);applyLang()});
 $("chips").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;cat=b.dataset.k;lastCat[kind]=cat;ls.set("exp.lastCat",lastCat);chips()});
-$("kind").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;kind=b.dataset.kind;cat=lastCat[kind]||(kind==="in"?"salary":"food");kinds();chips()});
+$("kind").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;kind=b.dataset.kind;cat=lastCat[kind]||({in:"salary",save:"house"}[kind]||"food");kinds();chips()});
 $("seg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;cur=b.dataset.cur;ls.set("exp.cur",cur);segs();conv()});
 $("amt").addEventListener("input",conv);
 $("prev").addEventListener("click",()=>{month=shift(month,-1);render()});
@@ -419,7 +435,7 @@ $("rate").addEventListener("input",e=>{const v=parseFloat(e.target.value.replace
 $("copy").addEventListener("click",async()=>{
   const mr=vis().filter(r=>String(r.date).slice(0,7)===month).sort((a,b)=>a.date<b.date?-1:1);
   const q=s=>'"'+String(s??"").replace(/"/g,'""')+'"';
-  const csv=["date,who,type,category,from,amount,currency,usd,note"].concat(mr.map(r=>[r.date,q(whoOf(r)),isIn(r)?"income":"expense",q(cn(catOf(r))),q(r.from),r.amount,r.cur,usd(r).toFixed(2),q(r.note)].join(","))).join("\n");
+  const csv=["date,who,type,category,from,amount,currency,usd,note"].concat(mr.map(r=>[r.date,q(whoOf(r)),({in:"income",out:"expense",save:"saving"})[typeOf(r)],q(cn(catOf(r))),q(r.from),r.amount,r.cur,usd(r).toFixed(2),q(r.note)].join(","))).join("\n");
   try{await navigator.clipboard.writeText(csv);toast(t("copied")(mr.length),false)}catch(e){toast(t("copyBlocked"),false)}
 });
 
@@ -428,8 +444,8 @@ function buildReport(){
   const mr=vis().filter(r=>String(r.date||"").slice(0,7)===month).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.ts||0)-(b.ts||0));
   const {by,spent,aside,inc}=totals(mr);
   const td=(v,cls)=>`<td${cls?` class="${cls}"`:""}>${esc(v)}</td>`;
-  const catRows=CATS.filter(c=>by[c.k]).map(c=>`<tr>${td(cn(c))}${td(c.inc?t("tIn"):t("tOut"))}${td(fmtUSD(by[c.k]),"r")}</tr>`).join("");
-  const led=mr.map(r=>`<tr>${td(r.date,"r")}${td(whoOf(r))}${td(isIn(r)?t("tIn"):t("tOut"))}${td(cn(catOf(r)))}${td([r.from,r.note].filter(Boolean).join(" · "))}${td((isIn(r)?"+":"−")+fmtAmt(r.amount,r.cur),"r")}${td(fmtUSD(usd(r)),"r")}</tr>`).join("");
+  const catRows=CATS.filter(c=>by[c.k]).map(c=>`<tr>${td(cn(c))}${td(c.inc?t("tIn"):c.aside?t("tSave"):t("tOut"))}${td(fmtUSD(by[c.k]),"r")}</tr>`).join("");
+  const led=mr.map(r=>`<tr>${td(r.date,"r")}${td(whoOf(r))}${td(({in:t("tIn"),out:t("tOut"),save:t("tSave")})[typeOf(r)])}${td(cn(catOf(r)))}${td([r.from,r.note].filter(Boolean).join(" · "))}${td((isIn(r)?"+":"−")+fmtAmt(r.amount,r.cur),"r")}${td(fmtUSD(usd(r)),"r")}</tr>`).join("");
   const made=new Date().toLocaleString(loc(),{dateStyle:"medium",timeStyle:"short"});
   $("report").innerHTML=`<h1>${esc(t("repTitle")(mName(month)))}${view!=="all"?" · "+esc(view):""}</h1><div>${esc(made)} · ${esc(t("rate"))}: ${esc(settings.rate.toLocaleString("en-US"))} · ${esc(t("aedRate"))}: ${esc(String(settings.aed))}</div>
   <div class="rk"><div>${esc(t("subIn"))}<b>${esc(fmtUSD(inc))}</b></div><div>${esc(t("subSpent"))}<b>${esc(fmtUSD(spent))}</b></div><div>${esc(t("subAside"))}<b>${esc(fmtUSD(aside))}</b></div><div>${esc(t("gap"))}<b>${esc(fmtUSD(inc-spent-aside))}</b></div></div>
@@ -455,7 +471,7 @@ $("restoreFile").addEventListener("change",async e=>{
   const have=new Set(rows.map(r=>r.id));let n=0;
   for(const r of j.rows){if(!r||!r.id||have.has(r.id)||!(Number(r.amount)>0))continue;
     const id=String(r.id).replace(/[^A-Za-z0-9_-]/g,"").slice(0,40);if(!id)continue;
-    const clean={id,who:String(r.who||j.me||"?").slice(0,30),kind:r.kind==="in"?"in":"out",amount:Number(r.amount),cur:["USD","AED"].includes(r.cur)?r.cur:"SYP",cat:CAT[r.cat]?r.cat:(r.kind==="in"?"in_other":"other"),from:String(r.from||"").slice(0,60),note:String(r.note||"").slice(0,140),date:/^\d{4}-\d{2}-\d{2}$/.test(r.date)?r.date:today(),ts:Number(r.ts)||Date.now()};
+    const clean={id,who:String(r.who||j.me||"?").slice(0,30),kind:["in","save"].includes(r.kind)?r.kind:"out",amount:Number(r.amount),cur:["USD","AED"].includes(r.cur)?r.cur:"SYP",cat:CAT[r.cat]?r.cat:(r.kind==="in"?"in_other":"other"),from:String(r.from||"").slice(0,60),note:String(r.note||"").slice(0,140),date:/^\d{4}-\d{2}-\d{2}$/.test(r.date)?r.date:today(),ts:Number(r.ts)||Date.now()};
     try{await addRow(clean);n++}catch(err){}}
   closeSheets();toast(t("restoredFrom")(n,j.me&&j.me!==me?j.me:""),false);
 });
