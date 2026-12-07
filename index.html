@@ -38,6 +38,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 .strip{display:flex;height:10px;border-radius:5px;overflow:hidden;background:repeating-linear-gradient(135deg,#7a2a2b 0 5px,#6a2223 5px 10px)}
 .strip i{display:block;height:100%}
 .cover .left.neg{color:#ffb4a8}
+.cover .cin{font-size:13px;color:#dccbb9;margin:-8px 0 12px}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
 .stats div{font-size:13px;color:#dccbb9}
 .stats b{display:block;font-size:18px;color:#EFE9DF;font-weight:700;text-align:start}
@@ -155,6 +156,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
   <section class="cover">
     <div class="lbl" data-t="gap"></div>
     <div class="left num" id="left">$0</div>
+    <div class="cin" id="cin" hidden></div>
     <div class="strip" id="strip"></div>
     <div class="stats">
       <div><span data-t="subIn"></span><b class="num" id="sIn">$0</b></div>
@@ -264,7 +266,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 <script>
 {
 const T={
- ar:{carryLbl:m=>`احسبه من دخل ${m}`,carried:m=>`محسوب لـ ${m}`,noStore:"⚠ هالمتصفح ما عم يخلّي التطبيق يحفظ، فكل شي بتسجّليه رح يختفي. افتحي الرابط بـ Chrome نفسه (مو من جوّا واتساب أو تلغرام)، ونزّليه من ⋮ ← Add to home screen، وافتحيه دايماً من أيقونته.",notInstalled:"لحتى ما تضيع قيودك: نزّل التطبيق من ⋮ ← Add to home screen وافتحه دايماً من الأيقونة.",subs:"الاشتراكات",subsHelp:"كل اشتراك بينزل لحاله كمصروف بيوم الدفع من كل شهر. إذا حذفت قيد منهن، ما بيرجع ينزل.",subName:"اسم الاشتراك، مثلاً Adobe",subAmtPh:"المبلغ",subDayPh:"يوم الدفع (1–28)",addSub:"ضيف الاشتراك",subsMonthly:"الاشتراكات الشهرية",subEvery:d=>`كل شهر بيوم ${d}`,subsCount:(n,v)=>n?`${n} · ${v} بالشهر`:"ما في",subBad:"اكتب الاسم والمبلغ ويوم بين 1 و28.",kSave:"ادّخار",tSave:"ادّخار",allSaved:"مجموع الادّخار لهلق",savedAll:"الادّخار من الأول",all:"الكل",meQ:"مين عم يستعمل هالموبايل؟",meSub:"كل شي بتسجّله بينكتب باسمك. لما تدمجوا نسخكم، بتعرفوا شو لمين.",otherPh:"أو اكتب اسم تاني",ok:"تمام",meLbl:"صاحب هالجهاز",colP:"لمين",restoredFrom:(n,w)=>`انضاف ${n} قيد${w?" من "+w:""}`,gap:"باقي من دخل هالشهر",subIn:"دخل",subSpent:"مصروف",subAside:"مدّخر",ledger:"الدفتر",byCat:"حسب النوع",addBtn:"+ سجّل",kOut:"مصروف",kIn:"دخل",category:"النوع",from:"من مين؟",noteDate:"ملاحظة وتاريخ",save:"احفظ",menu:"القائمة",
+ ar:{carryIn:v=>`منه ${v} باقي من الشهر الماضي`,carryOut:v=>`ناقص ${v} من الشهر الماضي`,colCarry:"مرحّل من قبل",carryLbl:m=>`احسبه من دخل ${m}`,carried:m=>`محسوب لـ ${m}`,noStore:"⚠ هالمتصفح ما عم يخلّي التطبيق يحفظ، فكل شي بتسجّليه رح يختفي. افتحي الرابط بـ Chrome نفسه (مو من جوّا واتساب أو تلغرام)، ونزّليه من ⋮ ← Add to home screen، وافتحيه دايماً من أيقونته.",notInstalled:"لحتى ما تضيع قيودك: نزّل التطبيق من ⋮ ← Add to home screen وافتحه دايماً من الأيقونة.",subs:"الاشتراكات",subsHelp:"كل اشتراك بينزل لحاله كمصروف بيوم الدفع من كل شهر. إذا حذفت قيد منهن، ما بيرجع ينزل.",subName:"اسم الاشتراك، مثلاً Adobe",subAmtPh:"المبلغ",subDayPh:"يوم الدفع (1–28)",addSub:"ضيف الاشتراك",subsMonthly:"الاشتراكات الشهرية",subEvery:d=>`كل شهر بيوم ${d}`,subsCount:(n,v)=>n?`${n} · ${v} بالشهر`:"ما في",subBad:"اكتب الاسم والمبلغ ويوم بين 1 و28.",kSave:"ادّخار",tSave:"ادّخار",allSaved:"مجموع الادّخار لهلق",savedAll:"الادّخار من الأول",all:"الكل",meQ:"مين عم يستعمل هالموبايل؟",meSub:"كل شي بتسجّله بينكتب باسمك. لما تدمجوا نسخكم، بتعرفوا شو لمين.",otherPh:"أو اكتب اسم تاني",ok:"تمام",meLbl:"صاحب هالجهاز",colP:"لمين",restoredFrom:(n,w)=>`انضاف ${n} قيد${w?" من "+w:""}`,gap:"باقي من دخل هالشهر",subIn:"دخل",subSpent:"مصروف",subAside:"مدّخر",ledger:"الدفتر",byCat:"حسب النوع",addBtn:"+ سجّل",kOut:"مصروف",kIn:"دخل",category:"النوع",from:"من مين؟",noteDate:"ملاحظة وتاريخ",save:"احفظ",menu:"القائمة",
   pdf:"تقرير PDF",pdfSub:"للشهر المعروض",backup:"نسخة احتياطية",backupSub:"ابعتها للابتوب",restore:"استرجاع",restoreSub:"من ملف نسخة",copy:"انسخ الجدول",langLbl:"اللغة",
   rate:"كم ليرة بالدولار",income:"الدخل المتوقع ($)",ph:"ملاحظة (اختياري)",fromPh:"مثلاً اسم الزبون",syp:"ل.س",aed:"د.إ",aedRate:"كم درهم بالدولار",over:"ناقص ",
   hintNoInc:e=>`ما في دخل مسجّل لسا، فالحساب على الدخل المتوقع ⁦${e}⁩.`,
@@ -274,7 +276,7 @@ const T={
   connecting:"عم يتصل…",localOnly:"محفوظ على هالجهاز، وبيشتغل بلا إنترنت.",unreach:"ما قدرنا نوصل لبياناتك لسا.",unavail:"البيانات المحفوظة مو متاحة",
   prev:"الشهر اللي قبل",next:"الشهر اللي بعد",restored:n=>`انضاف ${n} قيد`,badFile:"الملف مو نسخة صحيحة",pdfBlocked:"الطباعة مو متاحة هون",
   repTitle:m=>`مصاريف ودخل ${m}`,colDate:"التاريخ",colType:"النوع",colCat:"البند",colWho:"من مين / ملاحظة",colAmt:"المبلغ",colUsd:"بالدولار",tIn:"دخل",tOut:"مصروف",today:"اليوم"},
- en:{carryLbl:m=>`Count it in ${m}`,carried:m=>`counted in ${m}`,noStore:"⚠ This browser isn't letting the app save, so anything you log will disappear. Open the link in Chrome itself (not inside WhatsApp or Telegram), install it from ⋮ → Add to home screen, and always open it from its icon.",notInstalled:"So your entries stay safe: install the app from ⋮ → Add to home screen and always open it from the icon.",subs:"Subscriptions",subsHelp:"Each subscription logs itself as an expense on its payment day every month. If you delete one of those entries, it won't come back.",subName:"Subscription name, e.g. Adobe",subAmtPh:"Amount",subDayPh:"Payment day (1–28)",addSub:"Add subscription",subsMonthly:"Monthly subscriptions",subEvery:d=>`every month on day ${d}`,subsCount:(n,v)=>n?`${n} · ${v} a month`:"none",subBad:"Add a name, an amount and a day from 1 to 28.",kSave:"Saving",tSave:"Saving",allSaved:"Total saved so far",savedAll:"Saved since the start",all:"All",meQ:"Who uses this phone?",meSub:"Everything you log is saved under your name, so when you merge backups you know whose is whose.",otherPh:"or type another name",ok:"Done",meLbl:"This device belongs to",colP:"Whose",restoredFrom:(n,w)=>`Added ${n} entries${w?" from "+w:""}`,gap:"Left of this month's income",subIn:"In",subSpent:"Spent",subAside:"Set aside",ledger:"Ledger",byCat:"By category",addBtn:"+ Add",kOut:"Expense",kIn:"Income",category:"Category",from:"From whom?",noteDate:"Note and date",save:"Save",menu:"Menu",
+ en:{carryIn:v=>`incl. ${v} left from last month`,carryOut:v=>`incl. ${v} short from last month`,colCarry:"Carried in",carryLbl:m=>`Count it in ${m}`,carried:m=>`counted in ${m}`,noStore:"⚠ This browser isn't letting the app save, so anything you log will disappear. Open the link in Chrome itself (not inside WhatsApp or Telegram), install it from ⋮ → Add to home screen, and always open it from its icon.",notInstalled:"So your entries stay safe: install the app from ⋮ → Add to home screen and always open it from the icon.",subs:"Subscriptions",subsHelp:"Each subscription logs itself as an expense on its payment day every month. If you delete one of those entries, it won't come back.",subName:"Subscription name, e.g. Adobe",subAmtPh:"Amount",subDayPh:"Payment day (1–28)",addSub:"Add subscription",subsMonthly:"Monthly subscriptions",subEvery:d=>`every month on day ${d}`,subsCount:(n,v)=>n?`${n} · ${v} a month`:"none",subBad:"Add a name, an amount and a day from 1 to 28.",kSave:"Saving",tSave:"Saving",allSaved:"Total saved so far",savedAll:"Saved since the start",all:"All",meQ:"Who uses this phone?",meSub:"Everything you log is saved under your name, so when you merge backups you know whose is whose.",otherPh:"or type another name",ok:"Done",meLbl:"This device belongs to",colP:"Whose",restoredFrom:(n,w)=>`Added ${n} entries${w?" from "+w:""}`,gap:"Left of this month's income",subIn:"In",subSpent:"Spent",subAside:"Set aside",ledger:"Ledger",byCat:"By category",addBtn:"+ Add",kOut:"Expense",kIn:"Income",category:"Category",from:"From whom?",noteDate:"Note and date",save:"Save",menu:"Menu",
   pdf:"PDF report",pdfSub:"for the month shown",backup:"Backup file",backupSub:"send it to the laptop",restore:"Restore",restoreSub:"from a backup file",copy:"Copy table",langLbl:"Language",
   rate:"SYP per 1 USD",income:"Expected income ($)",ph:"Note (optional)",fromPh:"e.g. client name",syp:"SYP",aed:"AED",aedRate:"AED per 1 USD",over:"short ",
   hintNoInc:e=>`No income logged yet, so this uses the expected ${e}.`,
@@ -354,7 +356,7 @@ function chips(){
   $("chips").innerHTML=list.map(c=>`<button type="button" data-k="${c.k}" aria-pressed="${c.k===cat}"><span class="dot" style="background:${c.c}"></span>${esc(cn(c))}</button>`).join("");
 }
 let carryOn=false,carryTouched=false;
-function carryUI(){const d=$("date").value||today();if(!carryTouched)carryOn=Number(d.slice(8,10))>=25;
+function carryUI(){carryOn=false;$("carry").hidden=true;return;const d=$("date").value||today();
   $("carry").hidden=kind!=="in";$("carry").setAttribute("aria-pressed",carryOn);$("carry").textContent=t("carryLbl")(mName(shift(d.slice(0,7),1)))}
 function kinds(){for(const b of document.querySelectorAll("#kind button"))b.setAttribute("aria-pressed",b.dataset.kind===kind);$("fromBox").hidden=kind!=="in";carryUI()}
 function segs(){for(const b of document.querySelectorAll("#seg button"))b.setAttribute("aria-pressed",b.dataset.cur===cur)}
@@ -364,6 +366,7 @@ function conv(){
   $("conv").innerHTML=cur==="SYP"?"≈ "+N(fmtUSD(a/settings.rate))+" · "+esc(t("at")(settings.rate.toLocaleString("en-US"))):cur==="AED"?"≈ "+N(fmtUSD(a/settings.aed))+" · "+esc(t("at")(String(settings.aed))):"≈ "+N(Math.round(a*settings.rate).toLocaleString("en-US")+" "+t("syp"));
 }
 
+function carryInto(m){let c=0;for(const r of vis()){if(monthOf(r)>=m)continue;const v=usd(r);c+=typeOf(r)==="in"?v:-v}return c}
 function totals(mr){
   const by={};for(const r of mr){const k=catOf(r).k;by[k]=(by[k]||0)+usd(r)}
   const sum=l=>l.reduce((s,c)=>s+(by[c.k]||0),0);
@@ -377,7 +380,8 @@ function render(){
   const showTag=view==="all"&&ppl.length>1;
   const mr=vis().filter(r=>monthOf(r)===month);
   const {by,spent,aside,inc}=totals(mr);
-  const base=inc,left=inc-spent-aside;
+  const carry=carryInto(month),base=Math.max(inc+carry,0),left=inc+carry-spent-aside;
+  const ci=Math.round(carry);$("cin").hidden=!ci;$("cin").textContent=ci>0?t("carryIn")(fmtUSD(ci)):ci<0?t("carryOut")(fmtUSD(-ci)):"";
   $("left").textContent=left>=0?fmtUSD(left):"−"+fmtUSD(-left);$("left").classList.toggle("neg",left<0);
   $("sIn").textContent=fmtUSD(inc);$("sOut").textContent=fmtUSD(spent);$("sAside").textContent=fmtUSD(aside);
   
@@ -516,7 +520,7 @@ function buildReport(){
   const led=mr.map(r=>`<tr>${td(r.date,"r")}${td(whoOf(r))}${td(({in:t("tIn"),out:t("tOut"),save:t("tSave")})[typeOf(r)])}${td(cn(catOf(r)))}${td([r.from,r.note].filter(Boolean).join(" · "))}${td((isIn(r)?"+":"−")+fmtAmt(r.amount,r.cur),"r")}${td(fmtUSD(usd(r)),"r")}</tr>`).join("");
   const made=new Date().toLocaleString(loc(),{dateStyle:"medium",timeStyle:"short"});
   $("report").innerHTML=`<h1>${esc(t("repTitle")(mName(month)))}${view!=="all"?" · "+esc(view):""}</h1><div>${esc(made)} · ${esc(t("rate"))}: ${esc(settings.rate.toLocaleString("en-US"))} · ${esc(t("aedRate"))}: ${esc(String(settings.aed))}</div>
-  <div class="rk"><div>${esc(t("subIn"))}<b>${esc(fmtUSD(inc))}</b></div><div>${esc(t("subSpent"))}<b>${esc(fmtUSD(spent))}</b></div><div>${esc(t("subAside"))}<b>${esc(fmtUSD(aside))}</b></div><div>${esc(t("gap"))}<b>${esc(fmtUSD(inc-spent-aside))}</b></div></div>
+  <div class="rk"><div>${esc(t("colCarry"))}<b>${esc(fmtUSD(carryInto(month)))}</b></div><div>${esc(t("subIn"))}<b>${esc(fmtUSD(inc))}</b></div><div>${esc(t("subSpent"))}<b>${esc(fmtUSD(spent))}</b></div><div>${esc(t("subAside"))}<b>${esc(fmtUSD(aside))}</b></div><div>${esc(t("gap"))}<b>${esc(fmtUSD(carryInto(month)+inc-spent-aside))}</b></div></div>
   <h2>${esc(t("byCat"))}</h2><table><tr><th>${esc(t("colCat"))}</th><th>${esc(t("colType"))}</th><th>${esc(t("colUsd"))}</th></tr>${catRows}</table>
   <h2>${esc(t("ledger"))}</h2><table><tr><th>${esc(t("colDate"))}</th><th>${esc(t("colP"))}</th><th>${esc(t("colType"))}</th><th>${esc(t("colCat"))}</th><th>${esc(t("colWho"))}</th><th>${esc(t("colAmt"))}</th><th>${esc(t("colUsd"))}</th></tr>${led}</table>`;
 }
