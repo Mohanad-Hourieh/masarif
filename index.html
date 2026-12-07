@@ -67,6 +67,10 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 .item .a small{display:block;color:var(--faint);font-size:12px}
 .item.in .a b{color:var(--in)}
 .item.sv .a b{color:#e6d3b8}
+.item.db .a b{color:#d9a066}
+.stats{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+.savebar.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.savebar.two>div{display:flex;flex-direction:column;gap:2px}
 .cover .left{margin-bottom:14px}
 .subrow{display:grid;grid-template-columns:minmax(0,1fr) auto 44px;gap:10px;align-items:center;padding:10px 2px;border-bottom:1px solid var(--line)}
 .subrow small{display:block;color:var(--soft);font-size:13px}
@@ -100,6 +104,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 .seg button[aria-pressed=true]{background:var(--panel2);color:var(--ink)}
 #kind button[data-kind=in][aria-pressed=true]{color:var(--in)}
 #kind button[data-kind=save][aria-pressed=true]{color:#e6d3b8}
+#kind button[data-kind=debt][aria-pressed=true]{color:#d9a066}
 .amtrow{display:grid;grid-template-columns:minmax(0,1fr) 156px;gap:10px;margin-top:16px;align-items:center}
 .amt{width:100%;height:64px;background:var(--bg);border:1px solid var(--line);border-radius:14px;color:var(--ink);font:800 32px Manrope,sans-serif;padding:0 14px;direction:ltr;text-align:center}
 .conv{font-size:13px;color:var(--soft);min-height:20px;margin:6px 2px 0;text-align:center}
@@ -162,9 +167,10 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
       <div><span data-t="subIn"></span><b class="num" id="sIn">$0</b></div>
       <div><span data-t="subSpent"></span><b class="num" id="sOut">$0</b></div>
       <div><span data-t="subAside"></span><b class="num" id="sAside">$0</b></div>
+      <div><span data-t="subDebt"></span><b class="num" id="sDebt">$0</b></div>
     </div>
   </section>
-  <div class="savebar"><span data-t="allSaved"></span><b class="num" id="sAll">$0</b></div>
+  <div class="savebar" id="savebar"><div><span data-t="allSaved"></span><b class="num" id="sAll">$0</b></div><div id="debtBox" hidden><span data-t="debtLeft"></span><b class="num" id="sDebtLeft">$0</b></div></div>
 
   <div class="tabs" role="tablist">
     <button type="button" role="tab" id="tabL" aria-selected="true" data-t="ledger"></button>
@@ -184,6 +190,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
       <button type="button" data-kind="out" aria-pressed="true" data-t="kOut"></button>
       <button type="button" data-kind="in" aria-pressed="false" data-t="kIn"></button>
       <button type="button" data-kind="save" aria-pressed="false" data-t="kSave"></button>
+      <button type="button" data-kind="debt" aria-pressed="false" data-t="kDebt"></button>
     </div>
     <div class="amtrow">
       <input class="amt" id="amt" inputmode="decimal" placeholder="0" aria-label="amount">
@@ -198,7 +205,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
     <div class="grid" id="chips"></div>
     <button type="button" class="carry" id="carry" aria-pressed="false" hidden></button>
     <div id="fromBox" hidden>
-      <div class="lbl2" data-t="from"></div>
+      <div class="lbl2" id="fromLbl"></div>
       <input class="field" id="from" list="names" autocomplete="off">
       <datalist id="names"></datalist>
     </div>
@@ -224,6 +231,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
   <button class="mbtn" id="lang" type="button"><b data-t="langLbl"></b><span id="langName"></span></button>
   <div class="mset">
     <div><label for="rate" data-t="rate"></label><input class="field" id="rate" inputmode="numeric"></div>
+    <div style="grid-column:1/-1"><label for="debtTotal" data-t="debtTotal"></label><input class="field" id="debtTotal" inputmode="decimal" placeholder="0"></div>
     <div><label for="aed" data-t="aedRate"></label><input class="field" id="aed" inputmode="decimal"></div>
   </div>
   <p class="small" id="status"></p>
@@ -266,7 +274,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 <script>
 {
 const T={
- ar:{carryIn:v=>`منه ${v} باقي من الشهر الماضي`,carryOut:v=>`ناقص ${v} من الشهر الماضي`,colCarry:"مرحّل من قبل",carryLbl:m=>`احسبه من دخل ${m}`,carried:m=>`محسوب لـ ${m}`,noStore:"⚠ هالمتصفح ما عم يخلّي التطبيق يحفظ، فكل شي بتسجّليه رح يختفي. افتحي الرابط بـ Chrome نفسه (مو من جوّا واتساب أو تلغرام)، ونزّليه من ⋮ ← Add to home screen، وافتحيه دايماً من أيقونته.",notInstalled:"لحتى ما تضيع قيودك: نزّل التطبيق من ⋮ ← Add to home screen وافتحه دايماً من الأيقونة.",subs:"الاشتراكات",subsHelp:"كل اشتراك بينزل لحاله كمصروف بيوم الدفع من كل شهر. إذا حذفت قيد منهن، ما بيرجع ينزل.",subName:"اسم الاشتراك، مثلاً Adobe",subAmtPh:"المبلغ",subDayPh:"يوم الدفع (1–28)",addSub:"ضيف الاشتراك",subsMonthly:"الاشتراكات الشهرية",subEvery:d=>`كل شهر بيوم ${d}`,subsCount:(n,v)=>n?`${n} · ${v} بالشهر`:"ما في",subBad:"اكتب الاسم والمبلغ ويوم بين 1 و28.",kSave:"ادّخار",tSave:"ادّخار",allSaved:"مجموع الادّخار لهلق",savedAll:"الادّخار من الأول",all:"الكل",meQ:"مين عم يستعمل هالموبايل؟",meSub:"كل شي بتسجّله بينكتب باسمك. لما تدمجوا نسخكم، بتعرفوا شو لمين.",otherPh:"أو اكتب اسم تاني",ok:"تمام",meLbl:"صاحب هالجهاز",colP:"لمين",restoredFrom:(n,w)=>`انضاف ${n} قيد${w?" من "+w:""}`,gap:"باقي من دخل هالشهر",subIn:"دخل",subSpent:"مصروف",subAside:"مدّخر",ledger:"الدفتر",byCat:"حسب النوع",addBtn:"+ سجّل",kOut:"مصروف",kIn:"دخل",category:"النوع",from:"من مين؟",noteDate:"ملاحظة وتاريخ",save:"احفظ",menu:"القائمة",
+ ar:{kDebt:"دين",tDebt:"سداد دين",subDebt:"ديون",debtLeft:"الدين الباقي",debtTotal:"مجموع ديونك اليوم ($)",toWhom:"لمين؟",toWhomPh:"اسم الشخص",debtPaid:"سداد الديون",carryIn:v=>`منه ${v} باقي من الشهر الماضي`,carryOut:v=>`ناقص ${v} من الشهر الماضي`,colCarry:"مرحّل من قبل",carryLbl:m=>`احسبه من دخل ${m}`,carried:m=>`محسوب لـ ${m}`,noStore:"⚠ هالمتصفح ما عم يخلّي التطبيق يحفظ، فكل شي بتسجّليه رح يختفي. افتحي الرابط بـ Chrome نفسه (مو من جوّا واتساب أو تلغرام)، ونزّليه من ⋮ ← Add to home screen، وافتحيه دايماً من أيقونته.",notInstalled:"لحتى ما تضيع قيودك: نزّل التطبيق من ⋮ ← Add to home screen وافتحه دايماً من الأيقونة.",subs:"الاشتراكات",subsHelp:"كل اشتراك بينزل لحاله كمصروف بيوم الدفع من كل شهر. إذا حذفت قيد منهن، ما بيرجع ينزل.",subName:"اسم الاشتراك، مثلاً Adobe",subAmtPh:"المبلغ",subDayPh:"يوم الدفع (1–28)",addSub:"ضيف الاشتراك",subsMonthly:"الاشتراكات الشهرية",subEvery:d=>`كل شهر بيوم ${d}`,subsCount:(n,v)=>n?`${n} · ${v} بالشهر`:"ما في",subBad:"اكتب الاسم والمبلغ ويوم بين 1 و28.",kSave:"ادّخار",tSave:"ادّخار",allSaved:"مجموع الادّخار لهلق",savedAll:"الادّخار من الأول",all:"الكل",meQ:"مين عم يستعمل هالموبايل؟",meSub:"كل شي بتسجّله بينكتب باسمك. لما تدمجوا نسخكم، بتعرفوا شو لمين.",otherPh:"أو اكتب اسم تاني",ok:"تمام",meLbl:"صاحب هالجهاز",colP:"لمين",restoredFrom:(n,w)=>`انضاف ${n} قيد${w?" من "+w:""}`,gap:"باقي من دخل هالشهر",subIn:"دخل",subSpent:"مصروف",subAside:"مدّخر",ledger:"الدفتر",byCat:"حسب النوع",addBtn:"+ سجّل",kOut:"مصروف",kIn:"دخل",category:"النوع",from:"من مين؟",noteDate:"ملاحظة وتاريخ",save:"احفظ",menu:"القائمة",
   pdf:"تقرير PDF",pdfSub:"للشهر المعروض",backup:"نسخة احتياطية",backupSub:"ابعتها للابتوب",restore:"استرجاع",restoreSub:"من ملف نسخة",copy:"انسخ الجدول",langLbl:"اللغة",
   rate:"كم ليرة بالدولار",income:"الدخل المتوقع ($)",ph:"ملاحظة (اختياري)",fromPh:"مثلاً اسم الزبون",syp:"ل.س",aed:"د.إ",aedRate:"كم درهم بالدولار",over:"ناقص ",
   hintNoInc:e=>`ما في دخل مسجّل لسا، فالحساب على الدخل المتوقع ⁦${e}⁩.`,
@@ -276,7 +284,7 @@ const T={
   connecting:"عم يتصل…",localOnly:"محفوظ على هالجهاز، وبيشتغل بلا إنترنت.",unreach:"ما قدرنا نوصل لبياناتك لسا.",unavail:"البيانات المحفوظة مو متاحة",
   prev:"الشهر اللي قبل",next:"الشهر اللي بعد",restored:n=>`انضاف ${n} قيد`,badFile:"الملف مو نسخة صحيحة",pdfBlocked:"الطباعة مو متاحة هون",
   repTitle:m=>`مصاريف ودخل ${m}`,colDate:"التاريخ",colType:"النوع",colCat:"البند",colWho:"من مين / ملاحظة",colAmt:"المبلغ",colUsd:"بالدولار",tIn:"دخل",tOut:"مصروف",today:"اليوم"},
- en:{carryIn:v=>`incl. ${v} left from last month`,carryOut:v=>`incl. ${v} short from last month`,colCarry:"Carried in",carryLbl:m=>`Count it in ${m}`,carried:m=>`counted in ${m}`,noStore:"⚠ This browser isn't letting the app save, so anything you log will disappear. Open the link in Chrome itself (not inside WhatsApp or Telegram), install it from ⋮ → Add to home screen, and always open it from its icon.",notInstalled:"So your entries stay safe: install the app from ⋮ → Add to home screen and always open it from the icon.",subs:"Subscriptions",subsHelp:"Each subscription logs itself as an expense on its payment day every month. If you delete one of those entries, it won't come back.",subName:"Subscription name, e.g. Adobe",subAmtPh:"Amount",subDayPh:"Payment day (1–28)",addSub:"Add subscription",subsMonthly:"Monthly subscriptions",subEvery:d=>`every month on day ${d}`,subsCount:(n,v)=>n?`${n} · ${v} a month`:"none",subBad:"Add a name, an amount and a day from 1 to 28.",kSave:"Saving",tSave:"Saving",allSaved:"Total saved so far",savedAll:"Saved since the start",all:"All",meQ:"Who uses this phone?",meSub:"Everything you log is saved under your name, so when you merge backups you know whose is whose.",otherPh:"or type another name",ok:"Done",meLbl:"This device belongs to",colP:"Whose",restoredFrom:(n,w)=>`Added ${n} entries${w?" from "+w:""}`,gap:"Left of this month's income",subIn:"In",subSpent:"Spent",subAside:"Set aside",ledger:"Ledger",byCat:"By category",addBtn:"+ Add",kOut:"Expense",kIn:"Income",category:"Category",from:"From whom?",noteDate:"Note and date",save:"Save",menu:"Menu",
+ en:{kDebt:"Debt",tDebt:"Debt payment",subDebt:"Debt",debtLeft:"Debt left",debtTotal:"Your total debt today ($)",toWhom:"Paid to?",toWhomPh:"person's name",debtPaid:"Debt payments",carryIn:v=>`incl. ${v} left from last month`,carryOut:v=>`incl. ${v} short from last month`,colCarry:"Carried in",carryLbl:m=>`Count it in ${m}`,carried:m=>`counted in ${m}`,noStore:"⚠ This browser isn't letting the app save, so anything you log will disappear. Open the link in Chrome itself (not inside WhatsApp or Telegram), install it from ⋮ → Add to home screen, and always open it from its icon.",notInstalled:"So your entries stay safe: install the app from ⋮ → Add to home screen and always open it from the icon.",subs:"Subscriptions",subsHelp:"Each subscription logs itself as an expense on its payment day every month. If you delete one of those entries, it won't come back.",subName:"Subscription name, e.g. Adobe",subAmtPh:"Amount",subDayPh:"Payment day (1–28)",addSub:"Add subscription",subsMonthly:"Monthly subscriptions",subEvery:d=>`every month on day ${d}`,subsCount:(n,v)=>n?`${n} · ${v} a month`:"none",subBad:"Add a name, an amount and a day from 1 to 28.",kSave:"Saving",tSave:"Saving",allSaved:"Total saved so far",savedAll:"Saved since the start",all:"All",meQ:"Who uses this phone?",meSub:"Everything you log is saved under your name, so when you merge backups you know whose is whose.",otherPh:"or type another name",ok:"Done",meLbl:"This device belongs to",colP:"Whose",restoredFrom:(n,w)=>`Added ${n} entries${w?" from "+w:""}`,gap:"Left of this month's income",subIn:"In",subSpent:"Spent",subAside:"Set aside",ledger:"Ledger",byCat:"By category",addBtn:"+ Add",kOut:"Expense",kIn:"Income",category:"Category",from:"From whom?",noteDate:"Note and date",save:"Save",menu:"Menu",
   pdf:"PDF report",pdfSub:"for the month shown",backup:"Backup file",backupSub:"send it to the laptop",restore:"Restore",restoreSub:"from a backup file",copy:"Copy table",langLbl:"Language",
   rate:"SYP per 1 USD",income:"Expected income ($)",ph:"Note (optional)",fromPh:"e.g. client name",syp:"SYP",aed:"AED",aedRate:"AED per 1 USD",over:"short ",
   hintNoInc:e=>`No income logged yet, so this uses the expected ${e}.`,
@@ -300,14 +308,14 @@ const CATS=[
   {k:"other",en:"Other",ar:"غير شي",c:"#6f665c"},
   {k:"house",en:"House",ar:"مصاري البيت",c:"#f4efe6",aside:true},
   {k:"emergency",en:"Emergency fund",ar:"طوارئ",c:"#e6d3b8",aside:true},
-  {k:"debt",en:"Debt payment",ar:"سداد الدين",c:"#cdbb9f",aside:true},
+  {k:"debt",en:"Debt payment",ar:"سداد الدين",c:"#d9a066",debt:true},
   {k:"save_other",en:"Other saving",ar:"ادّخار تاني",c:"#b3a58e",aside:true},
   {k:"salary",en:"ICA salary",ar:"الراتب",c:"#4f9c84",inc:true},
   {k:"client",en:"MoCha client",ar:"زبون MoCha",c:"#7fc4ad",inc:true},
   {k:"events",en:"Weddings & events",ar:"عرس ومناسبة",c:"#a9dccb",inc:true},
   {k:"in_other",en:"Other income",ar:"دخل تاني",c:"#cfe9df",inc:true}
 ];
-const OUT=CATS.filter(c=>!c.inc),INC=CATS.filter(c=>c.inc),SAVE=CATS.filter(c=>c.aside),SPEND=CATS.filter(c=>!c.inc&&!c.aside);
+const OUT=CATS.filter(c=>!c.inc),INC=CATS.filter(c=>c.inc),SAVE=CATS.filter(c=>c.aside),DEBT=CATS.filter(c=>c.debt),SPEND=CATS.filter(c=>!c.inc&&!c.aside&&!c.debt);
 const CAT=Object.fromEntries(CATS.map(c=>[c.k,c]));
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
@@ -320,7 +328,7 @@ const t=k=>T[lang][k];
 const cn=c=>c[lang];
 const loc=()=>lang==="ar"?"ar-SY-u-nu-latn":"en-GB";
 let rows=[],settings={rate:16000,aed:3.6725};
-let cur=ls.get("exp.cur","SYP"),kind="out",lastCat=Object.assign({out:"food",in:"salary",save:"house"},ls.get("exp.lastCat",{})),cat=lastCat.out;
+let cur=ls.get("exp.cur","SYP"),kind="out",lastCat=Object.assign({out:"food",in:"salary",save:"house",debt:"debt"},ls.get("exp.lastCat",{})),cat=lastCat.out;
 let month=today().slice(0,7);
 const monthOf=r=>(/^\d{4}-\d{2}$/.test(r.month||"")?r.month:String(r.date||"").slice(0,7));let me=ls.get("exp.me","");let view="all";
 const whoOf=r=>r.who||me||"?";
@@ -330,7 +338,8 @@ let db=null,mode="loading",lastDeleted=null,toastT=null,statusKey="",armed=null;
 
 const isIn=r=>r.kind==="in"||!!(CAT[r.cat]&&CAT[r.cat].inc);
 const isSave=r=>!isIn(r)&&!!(CAT[r.cat]&&CAT[r.cat].aside);
-const typeOf=r=>isIn(r)?"in":isSave(r)?"save":"out";
+const isDebt=r=>!isIn(r)&&!!(CAT[r.cat]&&CAT[r.cat].debt);
+const typeOf=r=>isIn(r)?"in":isDebt(r)?"debt":isSave(r)?"save":"out";
 const catOf=r=>CAT[r.cat]||(isIn(r)?CAT.in_other:CAT.other);
 const usd=r=>r.cur==="USD"?Number(r.amount):r.cur==="AED"?Number(r.amount)/(settings.aed||3.6725):Number(r.amount)/(settings.rate||16000);
 const fmtUSD=v=>"$"+Math.round(v).toLocaleString("en-US");
@@ -352,13 +361,13 @@ function applyLang(){
   chips();render();conv();
 }
 function chips(){
-  const list=kind==="in"?INC:kind==="save"?SAVE:SPEND;
+  const list=kind==="in"?INC:kind==="save"?SAVE:kind==="debt"?DEBT:SPEND;
   $("chips").innerHTML=list.map(c=>`<button type="button" data-k="${c.k}" aria-pressed="${c.k===cat}"><span class="dot" style="background:${c.c}"></span>${esc(cn(c))}</button>`).join("");
 }
 let carryOn=false,carryTouched=false;
 function carryUI(){carryOn=false;$("carry").hidden=true;return;const d=$("date").value||today();
   $("carry").hidden=kind!=="in";$("carry").setAttribute("aria-pressed",carryOn);$("carry").textContent=t("carryLbl")(mName(shift(d.slice(0,7),1)))}
-function kinds(){for(const b of document.querySelectorAll("#kind button"))b.setAttribute("aria-pressed",b.dataset.kind===kind);$("fromBox").hidden=kind!=="in";carryUI()}
+function kinds(){for(const b of document.querySelectorAll("#kind button"))b.setAttribute("aria-pressed",b.dataset.kind===kind);$("fromBox").hidden=kind!=="in"&&kind!=="debt";$("fromLbl").textContent=kind==="debt"?t("toWhom"):t("from");$("from").placeholder=kind==="debt"?t("toWhomPh"):t("fromPh");carryUI()}
 function segs(){for(const b of document.querySelectorAll("#seg button"))b.setAttribute("aria-pressed",b.dataset.cur===cur)}
 function conv(){
   const a=parseFloat(($("amt").value||"").replace(/,/g,""));
@@ -370,7 +379,7 @@ function carryInto(m){let c=0;for(const r of vis()){if(monthOf(r)>=m)continue;co
 function totals(mr){
   const by={};for(const r of mr){const k=catOf(r).k;by[k]=(by[k]||0)+usd(r)}
   const sum=l=>l.reduce((s,c)=>s+(by[c.k]||0),0);
-  return {by,spent:sum(OUT.filter(c=>!c.aside)),aside:sum(OUT.filter(c=>c.aside)),inc:sum(INC)};
+  return {by,spent:sum(SPEND),aside:sum(SAVE),debt:sum(DEBT),inc:sum(INC)};
 }
 function render(){
   $("mlabel").textContent=mName(month);
@@ -379,11 +388,11 @@ function render(){
   $("whoBar").innerHTML=ppl.length<2?"":[["all",t("all")],...ppl.map(p=>[p,p])].map(([v,l])=>`<button type="button" data-v="${esc(v)}" aria-pressed="${v===view}">${esc(l)}</button>`).join("");
   const showTag=view==="all"&&ppl.length>1;
   const mr=vis().filter(r=>monthOf(r)===month);
-  const {by,spent,aside,inc}=totals(mr);
-  const carry=carryInto(month),base=Math.max(inc+carry,0),left=inc+carry-spent-aside;
+  const {by,spent,aside,debt,inc}=totals(mr);
+  const carry=carryInto(month),base=Math.max(inc+carry,0),left=inc+carry-spent-aside-debt;
   const ci=Math.round(carry);$("cin").hidden=!ci;$("cin").textContent=ci>0?t("carryIn")(fmtUSD(ci)):ci<0?t("carryOut")(fmtUSD(-ci)):"";
   $("left").textContent=left>=0?fmtUSD(left):"−"+fmtUSD(-left);$("left").classList.toggle("neg",left<0);
-  $("sIn").textContent=fmtUSD(inc);$("sOut").textContent=fmtUSD(spent);$("sAside").textContent=fmtUSD(aside);
+  $("sIn").textContent=fmtUSD(inc);$("sOut").textContent=fmtUSD(spent);$("sAside").textContent=fmtUSD(aside);$("sDebt").textContent=fmtUSD(debt);
   
   const w=Math.max(base,spent+aside)||1;
   $("strip").innerHTML=OUT.filter(c=>by[c.k]).map(c=>`<i style="width:${(by[c.k]/w*100).toFixed(2)}%;background:${c.c}"></i>`).join("");
@@ -395,16 +404,18 @@ function render(){
     const dt=d===today()?t("today"):new Date(d+"T12:00:00").toLocaleDateString(loc(),{weekday:"long",day:"numeric",month:"long"});
     const outDay=list.filter(r=>typeOf(r)==="out").reduce((s,r)=>s+usd(r),0);
     return `<div class="day"><span>${esc(dt)}</span>${outDay?N("−"+fmtUSD(outDay)):""}</div>`+list.map(r=>{const p=isIn(r),c=catOf(r);const sub=[r.from,r.note,monthOf(r)!==String(r.date).slice(0,7)?t("carried")(mName(monthOf(r))):""].filter(Boolean).join(" · ");
-      return `<div class="item${p?" in":isSave(r)?" sv":""}" data-id="${esc(r.id)}"><span class="dot" style="background:${c.c}"></span><span class="n">${esc(cn(c))}${showTag?`<span class="tag">${esc(whoOf(r))}</span>`:""}${sub?`<small>${esc(sub)}</small>`:""}</span><span class="a"><b>${N((p?"+":"")+fmtAmt(r.amount,r.cur))}</b>${r.cur!=="USD"?`<small>${N("≈ "+fmtUSD(usd(r)))}</small>`:""}</span></div>`}).join("")}).join(""):emptyHTML;
+      return `<div class="item${p?" in":isDebt(r)?" db":isSave(r)?" sv":""}" data-id="${esc(r.id)}"><span class="dot" style="background:${c.c}"></span><span class="n">${esc(cn(c))}${showTag?`<span class="tag">${esc(whoOf(r))}</span>`:""}${sub?`<small>${esc(sub)}</small>`:""}</span><span class="a"><b>${N((p?"+":"")+fmtAmt(r.amount,r.cur))}</b>${r.cur!=="USD"?`<small>${N("≈ "+fmtUSD(usd(r)))}</small>`:""}</span></div>`}).join("")}).join(""):emptyHTML;
   const sec=(title,list,total)=>{const l=list.filter(c=>by[c.k]);if(!l.length)return"";const m=Math.max(...l.map(c=>by[c.k]));
     return `<div class="ch"><span>${esc(title)}</span>${N(fmtUSD(total))}</div>`+l.sort((a,b)=>by[b.k]-by[a.k]).map(c=>`<div class="crow"><span>${esc(cn(c))}</span><span class="track"><i style="width:${(by[c.k]/m*100).toFixed(1)}%;background:${c.c}"></i></span>${N(fmtUSD(by[c.k]))}</div>`).join("")};
+  const dTot=Number(settings.debt)||0,dPaid=vis().filter(isDebt).reduce((a,r)=>a+usd(r),0);
+  $("debtBox").hidden=!dTot;$("savebar").classList.toggle("two",!!dTot);$("sDebtLeft").textContent=fmtUSD(Math.max(dTot-dPaid,0));
   const allBy={};for(const r of vis())if(isSave(r)){const k=catOf(r).k;allBy[k]=(allBy[k]||0)+usd(r)}
   const allSaved=Object.values(allBy).reduce((a,b)=>a+b,0);$("sAll").textContent=fmtUSD(allSaved);
   const secAll=()=>{const l=SAVE.filter(c=>allBy[c.k]);if(!l.length)return"";const m=Math.max(...l.map(c=>allBy[c.k]));
     return `<div class="ch"><span>${esc(t("savedAll"))}</span>${N(fmtUSD(allSaved))}</div>`+l.map(c=>`<div class="crow"><span>${esc(cn(c))}</span><span class="track"><i style="width:${(allBy[c.k]/m*100).toFixed(1)}%;background:${c.c}"></i></span>${N(fmtUSD(allBy[c.k]))}</div>`).join("")};
   const secSubs=()=>{if(!subs.length)return"";const tot=subs.reduce((a,x)=>a+subUsd(x),0);
     return `<div class="ch"><span>${esc(t("subsMonthly"))}</span>${N(fmtUSD(tot))}</div>`+subs.map(x=>`<div class="crow"><span>${esc(x.name)}</span><span class="track"><i style="width:${(subUsd(x)/Math.max(...subs.map(subUsd))*100).toFixed(1)}%;background:#9a86d6"></i></span>${N(fmtUSD(subUsd(x)))}</div>`).join("")};
-  $("cats").innerHTML=((sec(t("subIn"),INC,inc)+sec(t("subSpent"),SPEND,spent)+sec(t("subAside"),SAVE,aside))||emptyHTML)+secAll()+secSubs();
+  $("cats").innerHTML=((sec(t("subIn"),INC,inc)+sec(t("subSpent"),SPEND,spent)+sec(t("subAside"),SAVE,aside)+sec(t("subDebt"),DEBT,debt))||emptyHTML)+secAll()+secSubs();
   const names=[...new Set(rows.map(r=>r.from).filter(Boolean))].slice(0,50);
   $("names").innerHTML=names.map(n=>`<option value="${esc(n)}"></option>`).join("");
 }
@@ -446,7 +457,7 @@ async function delRow(id){
   rows=rows.filter(r=>r.id!==id);local.save();render();
 }
 let setT=null;
-function saveSettings(){clearTimeout(setT);setT=setTimeout(async()=>{if(db){try{await db.doc("settings/main").set({rate:settings.rate,aed:settings.aed})}catch(e){}}else local.save()},700)}
+function saveSettings(){clearTimeout(setT);setT=setTimeout(async()=>{if(db){try{await db.doc("settings/main").set({rate:settings.rate,aed:settings.aed,debt:settings.debt||0})}catch(e){}}else local.save()},700)}
 
 /* events */
 $("fab").addEventListener("click",()=>{$("err").textContent="";if(!$("date").value)$("date").value=today();carryTouched=false;carryUI();openSheet("addSheet")});
@@ -478,7 +489,7 @@ $("tabL").addEventListener("click",()=>showTab(true));
 $("tabC").addEventListener("click",()=>showTab(false));
 $("lang").addEventListener("click",()=>{lang=lang==="ar"?"en":"ar";ls.set("exp.lang",lang);applyLang()});
 $("chips").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;cat=b.dataset.k;lastCat[kind]=cat;ls.set("exp.lastCat",lastCat);chips()});
-$("kind").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;kind=b.dataset.kind;cat=lastCat[kind]||({in:"salary",save:"house"}[kind]||"food");kinds();chips()});
+$("kind").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;kind=b.dataset.kind;cat=lastCat[kind]||({in:"salary",debt:"debt",save:"house"}[kind]||"food");kinds();chips()});
 $("seg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;cur=b.dataset.cur;ls.set("exp.cur",cur);segs();conv()});
 $("amt").addEventListener("input",conv);
 $("prev").addEventListener("click",()=>{month=shift(month,-1);render()});
@@ -487,7 +498,7 @@ $("f").addEventListener("submit",async e=>{
   e.preventDefault();
   const a=parseFloat(($("amt").value||"").replace(/,/g,""));
   if(!a||a<=0){$("err").textContent=t("typeAmt");$("amt").focus();return}
-  const r={who:me||"?",kind,amount:a,cur,cat,from:kind==="in"?$("from").value.trim().slice(0,60):"",note:$("note").value.trim().slice(0,140),date:$("date").value||today(),ts:Date.now()};
+  const r={who:me||"?",kind,amount:a,cur,cat,from:(kind==="in"||kind==="debt")?$("from").value.trim().slice(0,60):"",note:$("note").value.trim().slice(0,140),date:$("date").value||today(),ts:Date.now()};
   if(kind==="in"&&carryOn)r.month=shift(r.date.slice(0,7),1);
   const btn=e.target.querySelector(".save");btn.disabled=true;
   try{await addRow(r);$("amt").value="";$("note").value="";$("from").value="";$("date").value=today();conv();month=monthOf(r);render();closeSheets();toast(t("added")+": "+fmtAmt(a,cur)+" · "+cn(CAT[cat]),false)}
@@ -502,25 +513,26 @@ $("ledger").addEventListener("click",async e=>{
   try{await delRow(id);toast(t("deleted")+": "+fmtAmt(r.amount,r.cur),true)}catch(err){toast(t("cantDel"),false)}
 });
 $("undo").addEventListener("click",async()=>{if(!lastDeleted)return;const r=lastDeleted;lastDeleted=null;skip=skip.filter(x=>x!==r.id);ls.set("exp.subSkip",skip);$("toast").style.display="none";try{await addRow(r)}catch(e){}});
+$("debtTotal").addEventListener("input",e=>{const v=parseFloat(e.target.value.replace(/,/g,""));settings.debt=v>0?v:0;render();saveSettings()});
 $("aed").addEventListener("input",e=>{const v=parseFloat(e.target.value.replace(/,/g,""));if(v>0){settings.aed=v;render();conv();saveSettings()}});
 $("rate").addEventListener("input",e=>{const v=parseFloat(e.target.value.replace(/,/g,""));if(v>0){settings.rate=v;render();conv();saveSettings()}});
 $("copy").addEventListener("click",async()=>{
   const mr=vis().filter(r=>monthOf(r)===month).sort((a,b)=>a.date<b.date?-1:1);
   const q=s=>'"'+String(s??"").replace(/"/g,'""')+'"';
-  const csv=["date,who,type,category,from,amount,currency,usd,note"].concat(mr.map(r=>[r.date,q(whoOf(r)),({in:"income",out:"expense",save:"saving"})[typeOf(r)],q(cn(catOf(r))),q(r.from),r.amount,r.cur,usd(r).toFixed(2),q(r.note)].join(","))).join("\n");
+  const csv=["date,who,type,category,from,amount,currency,usd,note"].concat(mr.map(r=>[r.date,q(whoOf(r)),({in:"income",out:"expense",debt:"debt",save:"saving"})[typeOf(r)],q(cn(catOf(r))),q(r.from),r.amount,r.cur,usd(r).toFixed(2),q(r.note)].join(","))).join("\n");
   try{await navigator.clipboard.writeText(csv);toast(t("copied")(mr.length),false)}catch(e){toast(t("copyBlocked"),false)}
 });
 
 /* report, backup, restore */
 function buildReport(){
   const mr=vis().filter(r=>monthOf(r)===month).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.ts||0)-(b.ts||0));
-  const {by,spent,aside,inc}=totals(mr);
+  const {by,spent,aside,debt,inc}=totals(mr);
   const td=(v,cls)=>`<td${cls?` class="${cls}"`:""}>${esc(v)}</td>`;
-  const catRows=CATS.filter(c=>by[c.k]).map(c=>`<tr>${td(cn(c))}${td(c.inc?t("tIn"):c.aside?t("tSave"):t("tOut"))}${td(fmtUSD(by[c.k]),"r")}</tr>`).join("");
-  const led=mr.map(r=>`<tr>${td(r.date,"r")}${td(whoOf(r))}${td(({in:t("tIn"),out:t("tOut"),save:t("tSave")})[typeOf(r)])}${td(cn(catOf(r)))}${td([r.from,r.note].filter(Boolean).join(" · "))}${td((isIn(r)?"+":"−")+fmtAmt(r.amount,r.cur),"r")}${td(fmtUSD(usd(r)),"r")}</tr>`).join("");
+  const catRows=CATS.filter(c=>by[c.k]).map(c=>`<tr>${td(cn(c))}${td(c.inc?t("tIn"):c.aside?t("tSave"):c.debt?t("tDebt"):t("tOut"))}${td(fmtUSD(by[c.k]),"r")}</tr>`).join("");
+  const led=mr.map(r=>`<tr>${td(r.date,"r")}${td(whoOf(r))}${td(({in:t("tIn"),out:t("tOut"),save:t("tSave"),debt:t("tDebt")})[typeOf(r)])}${td(cn(catOf(r)))}${td([r.from,r.note].filter(Boolean).join(" · "))}${td((isIn(r)?"+":"−")+fmtAmt(r.amount,r.cur),"r")}${td(fmtUSD(usd(r)),"r")}</tr>`).join("");
   const made=new Date().toLocaleString(loc(),{dateStyle:"medium",timeStyle:"short"});
   $("report").innerHTML=`<h1>${esc(t("repTitle")(mName(month)))}${view!=="all"?" · "+esc(view):""}</h1><div>${esc(made)} · ${esc(t("rate"))}: ${esc(settings.rate.toLocaleString("en-US"))} · ${esc(t("aedRate"))}: ${esc(String(settings.aed))}</div>
-  <div class="rk"><div>${esc(t("colCarry"))}<b>${esc(fmtUSD(carryInto(month)))}</b></div><div>${esc(t("subIn"))}<b>${esc(fmtUSD(inc))}</b></div><div>${esc(t("subSpent"))}<b>${esc(fmtUSD(spent))}</b></div><div>${esc(t("subAside"))}<b>${esc(fmtUSD(aside))}</b></div><div>${esc(t("gap"))}<b>${esc(fmtUSD(carryInto(month)+inc-spent-aside))}</b></div></div>
+  <div class="rk"><div>${esc(t("colCarry"))}<b>${esc(fmtUSD(carryInto(month)))}</b></div><div>${esc(t("subIn"))}<b>${esc(fmtUSD(inc))}</b></div><div>${esc(t("subSpent"))}<b>${esc(fmtUSD(spent))}</b></div><div>${esc(t("subAside"))}<b>${esc(fmtUSD(aside))}</b></div><div>${esc(t("subDebt"))}<b>${esc(fmtUSD(debt))}</b></div><div>${esc(t("gap"))}<b>${esc(fmtUSD(carryInto(month)+inc-spent-aside-debt))}</b></div></div>
   <h2>${esc(t("byCat"))}</h2><table><tr><th>${esc(t("colCat"))}</th><th>${esc(t("colType"))}</th><th>${esc(t("colUsd"))}</th></tr>${catRows}</table>
   <h2>${esc(t("ledger"))}</h2><table><tr><th>${esc(t("colDate"))}</th><th>${esc(t("colP"))}</th><th>${esc(t("colType"))}</th><th>${esc(t("colCat"))}</th><th>${esc(t("colWho"))}</th><th>${esc(t("colAmt"))}</th><th>${esc(t("colUsd"))}</th></tr>${led}</table>`;
 }
@@ -543,7 +555,7 @@ $("restoreFile").addEventListener("change",async e=>{
   const have=new Set(rows.map(r=>r.id));let n=0;
   for(const r of j.rows){if(!r||!r.id||have.has(r.id)||!(Number(r.amount)>0))continue;
     const id=String(r.id).replace(/[^A-Za-z0-9_-]/g,"").slice(0,40);if(!id)continue;
-    const clean={id,who:String(r.who||j.me||"?").slice(0,30),kind:["in","save"].includes(r.kind)?r.kind:"out",amount:Number(r.amount),cur:["USD","AED"].includes(r.cur)?r.cur:"SYP",cat:CAT[r.cat]?r.cat:(r.kind==="in"?"in_other":"other"),from:String(r.from||"").slice(0,60),note:String(r.note||"").slice(0,140),date:/^\d{4}-\d{2}-\d{2}$/.test(r.date)?r.date:today(),ts:Number(r.ts)||Date.now()};
+    const clean={id,who:String(r.who||j.me||"?").slice(0,30),kind:["in","save","debt"].includes(r.kind)?r.kind:"out",amount:Number(r.amount),cur:["USD","AED"].includes(r.cur)?r.cur:"SYP",cat:CAT[r.cat]?r.cat:(r.kind==="in"?"in_other":"other"),from:String(r.from||"").slice(0,60),note:String(r.note||"").slice(0,140),date:/^\d{4}-\d{2}-\d{2}$/.test(r.date)?r.date:today(),ts:Number(r.ts)||Date.now()};
     if(/^\d{4}-\d{2}$/.test(r.month||""))clean.month=r.month;try{await addRow(clean);n++}catch(err){}}
   closeSheets();toast(t("restoredFrom")(n,j.me&&j.me!==me?j.me:""),false);
 });
@@ -552,7 +564,7 @@ $("restoreFile").addEventListener("change",async e=>{
 $("date").value=today();
 segs();kinds();
 local.load();
-$("rate").value=settings.rate;$("aed").value=settings.aed;
+$("rate").value=settings.rate;$("aed").value=settings.aed;$("debtTotal").value=settings.debt||"";
 applyLang();
 setStatus("connecting");
 const loadT=setTimeout(()=>{if(mode==="loading")setStatus("unreach")},10000);
@@ -571,7 +583,7 @@ const loadT=setTimeout(()=>{if(mode==="loading")setStatus("unreach")},10000);
     render();
   },err=>{clearTimeout(loadT);setStatus("unavail"," ("+((err&&err.code)||"error")+")")});
   db.doc("settings/main").onSnapshot(s=>{
-    if(s.exists){const v=s.data();if(v.rate>0)settings.rate=v.rate;if(v.aed>0)settings.aed=v.aed;if(v.income>=0)settings.income=v.income;
+    if(s.exists){const v=s.data();if(v.rate>0)settings.rate=v.rate;if(v.aed>0)settings.aed=v.aed;if(v.debt>=0)settings.debt=v.debt;if(v.income>=0)settings.income=v.income;
       if(document.activeElement!==$("rate"))$("rate").value=settings.rate;
       render();conv()}
   },()=>{});
