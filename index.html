@@ -72,6 +72,10 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 .subrow .x{width:44px;height:44px;border-radius:10px;color:var(--soft);font-size:20px}
 .subform{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:14px}
 .subform .seg{grid-column:1/-1}
+.carry{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;margin-top:14px;padding:0 14px;border-radius:12px;background:var(--bg);border:1px solid var(--line);color:var(--soft);font-size:15px;text-align:start}
+.carry::before{content:"";width:20px;height:20px;border-radius:6px;border:2px solid var(--faint);flex:none}
+.carry[aria-pressed=true]{color:var(--ink);border-color:var(--in)}
+.carry[aria-pressed=true]::before{background:var(--in);border-color:var(--in)}
 .savebar{display:flex;justify-content:space-between;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:12px}
 .savebar span{color:var(--soft);font-size:14px}
 .savebar b{font-size:20px;font-weight:800;color:#e6d3b8}
@@ -190,6 +194,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
     <div class="conv" id="conv"></div>
     <div class="lbl2" data-t="category"></div>
     <div class="grid" id="chips"></div>
+    <button type="button" class="carry" id="carry" aria-pressed="false" hidden></button>
     <div id="fromBox" hidden>
       <div class="lbl2" data-t="from"></div>
       <input class="field" id="from" list="names" autocomplete="off">
@@ -259,7 +264,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 <script>
 {
 const T={
- ar:{noStore:"⚠ هالمتصفح ما عم يخلّي التطبيق يحفظ، فكل شي بتسجّليه رح يختفي. افتحي الرابط بـ Chrome نفسه (مو من جوّا واتساب أو تلغرام)، ونزّليه من ⋮ ← Add to home screen، وافتحيه دايماً من أيقونته.",notInstalled:"لحتى ما تضيع قيودك: نزّل التطبيق من ⋮ ← Add to home screen وافتحه دايماً من الأيقونة.",subs:"الاشتراكات",subsHelp:"كل اشتراك بينزل لحاله كمصروف بيوم الدفع من كل شهر. إذا حذفت قيد منهن، ما بيرجع ينزل.",subName:"اسم الاشتراك، مثلاً Adobe",subAmtPh:"المبلغ",subDayPh:"يوم الدفع (1–28)",addSub:"ضيف الاشتراك",subsMonthly:"الاشتراكات الشهرية",subEvery:d=>`كل شهر بيوم ${d}`,subsCount:(n,v)=>n?`${n} · ${v} بالشهر`:"ما في",subBad:"اكتب الاسم والمبلغ ويوم بين 1 و28.",kSave:"ادّخار",tSave:"ادّخار",allSaved:"مجموع الادّخار لهلق",savedAll:"الادّخار من الأول",all:"الكل",meQ:"مين عم يستعمل هالموبايل؟",meSub:"كل شي بتسجّله بينكتب باسمك. لما تدمجوا نسخكم، بتعرفوا شو لمين.",otherPh:"أو اكتب اسم تاني",ok:"تمام",meLbl:"صاحب هالجهاز",colP:"لمين",restoredFrom:(n,w)=>`انضاف ${n} قيد${w?" من "+w:""}`,gap:"باقي من دخل هالشهر",subIn:"دخل",subSpent:"مصروف",subAside:"مدّخر",ledger:"الدفتر",byCat:"حسب النوع",addBtn:"+ سجّل",kOut:"مصروف",kIn:"دخل",category:"النوع",from:"من مين؟",noteDate:"ملاحظة وتاريخ",save:"احفظ",menu:"القائمة",
+ ar:{carryLbl:m=>`احسبه من دخل ${m}`,carried:m=>`محسوب لـ ${m}`,noStore:"⚠ هالمتصفح ما عم يخلّي التطبيق يحفظ، فكل شي بتسجّليه رح يختفي. افتحي الرابط بـ Chrome نفسه (مو من جوّا واتساب أو تلغرام)، ونزّليه من ⋮ ← Add to home screen، وافتحيه دايماً من أيقونته.",notInstalled:"لحتى ما تضيع قيودك: نزّل التطبيق من ⋮ ← Add to home screen وافتحه دايماً من الأيقونة.",subs:"الاشتراكات",subsHelp:"كل اشتراك بينزل لحاله كمصروف بيوم الدفع من كل شهر. إذا حذفت قيد منهن، ما بيرجع ينزل.",subName:"اسم الاشتراك، مثلاً Adobe",subAmtPh:"المبلغ",subDayPh:"يوم الدفع (1–28)",addSub:"ضيف الاشتراك",subsMonthly:"الاشتراكات الشهرية",subEvery:d=>`كل شهر بيوم ${d}`,subsCount:(n,v)=>n?`${n} · ${v} بالشهر`:"ما في",subBad:"اكتب الاسم والمبلغ ويوم بين 1 و28.",kSave:"ادّخار",tSave:"ادّخار",allSaved:"مجموع الادّخار لهلق",savedAll:"الادّخار من الأول",all:"الكل",meQ:"مين عم يستعمل هالموبايل؟",meSub:"كل شي بتسجّله بينكتب باسمك. لما تدمجوا نسخكم، بتعرفوا شو لمين.",otherPh:"أو اكتب اسم تاني",ok:"تمام",meLbl:"صاحب هالجهاز",colP:"لمين",restoredFrom:(n,w)=>`انضاف ${n} قيد${w?" من "+w:""}`,gap:"باقي من دخل هالشهر",subIn:"دخل",subSpent:"مصروف",subAside:"مدّخر",ledger:"الدفتر",byCat:"حسب النوع",addBtn:"+ سجّل",kOut:"مصروف",kIn:"دخل",category:"النوع",from:"من مين؟",noteDate:"ملاحظة وتاريخ",save:"احفظ",menu:"القائمة",
   pdf:"تقرير PDF",pdfSub:"للشهر المعروض",backup:"نسخة احتياطية",backupSub:"ابعتها للابتوب",restore:"استرجاع",restoreSub:"من ملف نسخة",copy:"انسخ الجدول",langLbl:"اللغة",
   rate:"كم ليرة بالدولار",income:"الدخل المتوقع ($)",ph:"ملاحظة (اختياري)",fromPh:"مثلاً اسم الزبون",syp:"ل.س",aed:"د.إ",aedRate:"كم درهم بالدولار",over:"ناقص ",
   hintNoInc:e=>`ما في دخل مسجّل لسا، فالحساب على الدخل المتوقع ⁦${e}⁩.`,
@@ -269,7 +274,7 @@ const T={
   connecting:"عم يتصل…",localOnly:"محفوظ على هالجهاز، وبيشتغل بلا إنترنت.",unreach:"ما قدرنا نوصل لبياناتك لسا.",unavail:"البيانات المحفوظة مو متاحة",
   prev:"الشهر اللي قبل",next:"الشهر اللي بعد",restored:n=>`انضاف ${n} قيد`,badFile:"الملف مو نسخة صحيحة",pdfBlocked:"الطباعة مو متاحة هون",
   repTitle:m=>`مصاريف ودخل ${m}`,colDate:"التاريخ",colType:"النوع",colCat:"البند",colWho:"من مين / ملاحظة",colAmt:"المبلغ",colUsd:"بالدولار",tIn:"دخل",tOut:"مصروف",today:"اليوم"},
- en:{noStore:"⚠ This browser isn't letting the app save, so anything you log will disappear. Open the link in Chrome itself (not inside WhatsApp or Telegram), install it from ⋮ → Add to home screen, and always open it from its icon.",notInstalled:"So your entries stay safe: install the app from ⋮ → Add to home screen and always open it from the icon.",subs:"Subscriptions",subsHelp:"Each subscription logs itself as an expense on its payment day every month. If you delete one of those entries, it won't come back.",subName:"Subscription name, e.g. Adobe",subAmtPh:"Amount",subDayPh:"Payment day (1–28)",addSub:"Add subscription",subsMonthly:"Monthly subscriptions",subEvery:d=>`every month on day ${d}`,subsCount:(n,v)=>n?`${n} · ${v} a month`:"none",subBad:"Add a name, an amount and a day from 1 to 28.",kSave:"Saving",tSave:"Saving",allSaved:"Total saved so far",savedAll:"Saved since the start",all:"All",meQ:"Who uses this phone?",meSub:"Everything you log is saved under your name, so when you merge backups you know whose is whose.",otherPh:"or type another name",ok:"Done",meLbl:"This device belongs to",colP:"Whose",restoredFrom:(n,w)=>`Added ${n} entries${w?" from "+w:""}`,gap:"Left of this month's income",subIn:"In",subSpent:"Spent",subAside:"Set aside",ledger:"Ledger",byCat:"By category",addBtn:"+ Add",kOut:"Expense",kIn:"Income",category:"Category",from:"From whom?",noteDate:"Note and date",save:"Save",menu:"Menu",
+ en:{carryLbl:m=>`Count it in ${m}`,carried:m=>`counted in ${m}`,noStore:"⚠ This browser isn't letting the app save, so anything you log will disappear. Open the link in Chrome itself (not inside WhatsApp or Telegram), install it from ⋮ → Add to home screen, and always open it from its icon.",notInstalled:"So your entries stay safe: install the app from ⋮ → Add to home screen and always open it from the icon.",subs:"Subscriptions",subsHelp:"Each subscription logs itself as an expense on its payment day every month. If you delete one of those entries, it won't come back.",subName:"Subscription name, e.g. Adobe",subAmtPh:"Amount",subDayPh:"Payment day (1–28)",addSub:"Add subscription",subsMonthly:"Monthly subscriptions",subEvery:d=>`every month on day ${d}`,subsCount:(n,v)=>n?`${n} · ${v} a month`:"none",subBad:"Add a name, an amount and a day from 1 to 28.",kSave:"Saving",tSave:"Saving",allSaved:"Total saved so far",savedAll:"Saved since the start",all:"All",meQ:"Who uses this phone?",meSub:"Everything you log is saved under your name, so when you merge backups you know whose is whose.",otherPh:"or type another name",ok:"Done",meLbl:"This device belongs to",colP:"Whose",restoredFrom:(n,w)=>`Added ${n} entries${w?" from "+w:""}`,gap:"Left of this month's income",subIn:"In",subSpent:"Spent",subAside:"Set aside",ledger:"Ledger",byCat:"By category",addBtn:"+ Add",kOut:"Expense",kIn:"Income",category:"Category",from:"From whom?",noteDate:"Note and date",save:"Save",menu:"Menu",
   pdf:"PDF report",pdfSub:"for the month shown",backup:"Backup file",backupSub:"send it to the laptop",restore:"Restore",restoreSub:"from a backup file",copy:"Copy table",langLbl:"Language",
   rate:"SYP per 1 USD",income:"Expected income ($)",ph:"Note (optional)",fromPh:"e.g. client name",syp:"SYP",aed:"AED",aedRate:"AED per 1 USD",over:"short ",
   hintNoInc:e=>`No income logged yet, so this uses the expected ${e}.`,
@@ -314,7 +319,8 @@ const cn=c=>c[lang];
 const loc=()=>lang==="ar"?"ar-SY-u-nu-latn":"en-GB";
 let rows=[],settings={rate:16000,aed:3.6725};
 let cur=ls.get("exp.cur","SYP"),kind="out",lastCat=Object.assign({out:"food",in:"salary",save:"house"},ls.get("exp.lastCat",{})),cat=lastCat.out;
-let month=today().slice(0,7);let me=ls.get("exp.me","");let view="all";
+let month=today().slice(0,7);
+const monthOf=r=>(/^\d{4}-\d{2}$/.test(r.month||"")?r.month:String(r.date||"").slice(0,7));let me=ls.get("exp.me","");let view="all";
 const whoOf=r=>r.who||me||"?";
 const vis=()=>view==="all"?rows:rows.filter(r=>whoOf(r)===view);
 const people=()=>[...new Set([me,...rows.map(whoOf)].filter(x=>x&&x!=="?"))];
@@ -347,7 +353,10 @@ function chips(){
   const list=kind==="in"?INC:kind==="save"?SAVE:SPEND;
   $("chips").innerHTML=list.map(c=>`<button type="button" data-k="${c.k}" aria-pressed="${c.k===cat}"><span class="dot" style="background:${c.c}"></span>${esc(cn(c))}</button>`).join("");
 }
-function kinds(){for(const b of document.querySelectorAll("#kind button"))b.setAttribute("aria-pressed",b.dataset.kind===kind);$("fromBox").hidden=kind!=="in"}
+let carryOn=false,carryTouched=false;
+function carryUI(){const d=$("date").value||today();if(!carryTouched)carryOn=Number(d.slice(8,10))>=25;
+  $("carry").hidden=kind!=="in";$("carry").setAttribute("aria-pressed",carryOn);$("carry").textContent=t("carryLbl")(mName(shift(d.slice(0,7),1)))}
+function kinds(){for(const b of document.querySelectorAll("#kind button"))b.setAttribute("aria-pressed",b.dataset.kind===kind);$("fromBox").hidden=kind!=="in";carryUI()}
 function segs(){for(const b of document.querySelectorAll("#seg button"))b.setAttribute("aria-pressed",b.dataset.cur===cur)}
 function conv(){
   const a=parseFloat(($("amt").value||"").replace(/,/g,""));
@@ -366,7 +375,7 @@ function render(){
   $("whoBar").hidden=ppl.length<2;
   $("whoBar").innerHTML=ppl.length<2?"":[["all",t("all")],...ppl.map(p=>[p,p])].map(([v,l])=>`<button type="button" data-v="${esc(v)}" aria-pressed="${v===view}">${esc(l)}</button>`).join("");
   const showTag=view==="all"&&ppl.length>1;
-  const mr=vis().filter(r=>String(r.date||"").slice(0,7)===month);
+  const mr=vis().filter(r=>monthOf(r)===month);
   const {by,spent,aside,inc}=totals(mr);
   const base=inc,left=inc-spent-aside;
   $("left").textContent=left>=0?fmtUSD(left):"−"+fmtUSD(-left);$("left").classList.toggle("neg",left<0);
@@ -381,7 +390,7 @@ function render(){
     const list=days[d].sort((a,b)=>(b.ts||0)-(a.ts||0));
     const dt=d===today()?t("today"):new Date(d+"T12:00:00").toLocaleDateString(loc(),{weekday:"long",day:"numeric",month:"long"});
     const outDay=list.filter(r=>typeOf(r)==="out").reduce((s,r)=>s+usd(r),0);
-    return `<div class="day"><span>${esc(dt)}</span>${outDay?N("−"+fmtUSD(outDay)):""}</div>`+list.map(r=>{const p=isIn(r),c=catOf(r);const sub=[r.from,r.note].filter(Boolean).join(" · ");
+    return `<div class="day"><span>${esc(dt)}</span>${outDay?N("−"+fmtUSD(outDay)):""}</div>`+list.map(r=>{const p=isIn(r),c=catOf(r);const sub=[r.from,r.note,monthOf(r)!==String(r.date).slice(0,7)?t("carried")(mName(monthOf(r))):""].filter(Boolean).join(" · ");
       return `<div class="item${p?" in":isSave(r)?" sv":""}" data-id="${esc(r.id)}"><span class="dot" style="background:${c.c}"></span><span class="n">${esc(cn(c))}${showTag?`<span class="tag">${esc(whoOf(r))}</span>`:""}${sub?`<small>${esc(sub)}</small>`:""}</span><span class="a"><b>${N((p?"+":"")+fmtAmt(r.amount,r.cur))}</b>${r.cur!=="USD"?`<small>${N("≈ "+fmtUSD(usd(r)))}</small>`:""}</span></div>`}).join("")}).join(""):emptyHTML;
   const sec=(title,list,total)=>{const l=list.filter(c=>by[c.k]);if(!l.length)return"";const m=Math.max(...l.map(c=>by[c.k]));
     return `<div class="ch"><span>${esc(title)}</span>${N(fmtUSD(total))}</div>`+l.sort((a,b)=>by[b.k]-by[a.k]).map(c=>`<div class="crow"><span>${esc(cn(c))}</span><span class="track"><i style="width:${(by[c.k]/m*100).toFixed(1)}%;background:${c.c}"></i></span>${N(fmtUSD(by[c.k]))}</div>`).join("")};
@@ -436,7 +445,9 @@ let setT=null;
 function saveSettings(){clearTimeout(setT);setT=setTimeout(async()=>{if(db){try{await db.doc("settings/main").set({rate:settings.rate,aed:settings.aed})}catch(e){}}else local.save()},700)}
 
 /* events */
-$("fab").addEventListener("click",()=>{$("err").textContent="";if(!$("date").value)$("date").value=today();openSheet("addSheet")});
+$("fab").addEventListener("click",()=>{$("err").textContent="";if(!$("date").value)$("date").value=today();carryTouched=false;carryUI();openSheet("addSheet")});
+$("carry").addEventListener("click",()=>{carryTouched=true;carryOn=!carryOn;carryUI()});
+$("date").addEventListener("change",carryUI);
 $("menuBtn").addEventListener("click",()=>openSheet("menuSheet"));
 $("whoBar").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;view=b.dataset.v;render()});
 let mePick="";
@@ -473,8 +484,9 @@ $("f").addEventListener("submit",async e=>{
   const a=parseFloat(($("amt").value||"").replace(/,/g,""));
   if(!a||a<=0){$("err").textContent=t("typeAmt");$("amt").focus();return}
   const r={who:me||"?",kind,amount:a,cur,cat,from:kind==="in"?$("from").value.trim().slice(0,60):"",note:$("note").value.trim().slice(0,140),date:$("date").value||today(),ts:Date.now()};
+  if(kind==="in"&&carryOn)r.month=shift(r.date.slice(0,7),1);
   const btn=e.target.querySelector(".save");btn.disabled=true;
-  try{await addRow(r);$("amt").value="";$("note").value="";$("from").value="";$("date").value=today();conv();month=r.date.slice(0,7);render();closeSheets();toast(t("added")+": "+fmtAmt(a,cur)+" · "+cn(CAT[cat]),false)}
+  try{await addRow(r);$("amt").value="";$("note").value="";$("from").value="";$("date").value=today();conv();month=monthOf(r);render();closeSheets();toast(t("added")+": "+fmtAmt(a,cur)+" · "+cn(CAT[cat]),false)}
   catch(err){$("err").textContent=t("notSaved")}
   btn.disabled=false;
 });
@@ -489,7 +501,7 @@ $("undo").addEventListener("click",async()=>{if(!lastDeleted)return;const r=last
 $("aed").addEventListener("input",e=>{const v=parseFloat(e.target.value.replace(/,/g,""));if(v>0){settings.aed=v;render();conv();saveSettings()}});
 $("rate").addEventListener("input",e=>{const v=parseFloat(e.target.value.replace(/,/g,""));if(v>0){settings.rate=v;render();conv();saveSettings()}});
 $("copy").addEventListener("click",async()=>{
-  const mr=vis().filter(r=>String(r.date).slice(0,7)===month).sort((a,b)=>a.date<b.date?-1:1);
+  const mr=vis().filter(r=>monthOf(r)===month).sort((a,b)=>a.date<b.date?-1:1);
   const q=s=>'"'+String(s??"").replace(/"/g,'""')+'"';
   const csv=["date,who,type,category,from,amount,currency,usd,note"].concat(mr.map(r=>[r.date,q(whoOf(r)),({in:"income",out:"expense",save:"saving"})[typeOf(r)],q(cn(catOf(r))),q(r.from),r.amount,r.cur,usd(r).toFixed(2),q(r.note)].join(","))).join("\n");
   try{await navigator.clipboard.writeText(csv);toast(t("copied")(mr.length),false)}catch(e){toast(t("copyBlocked"),false)}
@@ -497,7 +509,7 @@ $("copy").addEventListener("click",async()=>{
 
 /* report, backup, restore */
 function buildReport(){
-  const mr=vis().filter(r=>String(r.date||"").slice(0,7)===month).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.ts||0)-(b.ts||0));
+  const mr=vis().filter(r=>monthOf(r)===month).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.ts||0)-(b.ts||0));
   const {by,spent,aside,inc}=totals(mr);
   const td=(v,cls)=>`<td${cls?` class="${cls}"`:""}>${esc(v)}</td>`;
   const catRows=CATS.filter(c=>by[c.k]).map(c=>`<tr>${td(cn(c))}${td(c.inc?t("tIn"):c.aside?t("tSave"):t("tOut"))}${td(fmtUSD(by[c.k]),"r")}</tr>`).join("");
@@ -528,7 +540,7 @@ $("restoreFile").addEventListener("change",async e=>{
   for(const r of j.rows){if(!r||!r.id||have.has(r.id)||!(Number(r.amount)>0))continue;
     const id=String(r.id).replace(/[^A-Za-z0-9_-]/g,"").slice(0,40);if(!id)continue;
     const clean={id,who:String(r.who||j.me||"?").slice(0,30),kind:["in","save"].includes(r.kind)?r.kind:"out",amount:Number(r.amount),cur:["USD","AED"].includes(r.cur)?r.cur:"SYP",cat:CAT[r.cat]?r.cat:(r.kind==="in"?"in_other":"other"),from:String(r.from||"").slice(0,60),note:String(r.note||"").slice(0,140),date:/^\d{4}-\d{2}-\d{2}$/.test(r.date)?r.date:today(),ts:Number(r.ts)||Date.now()};
-    try{await addRow(clean);n++}catch(err){}}
+    if(/^\d{4}-\d{2}$/.test(r.month||""))clean.month=r.month;try{await addRow(clean);n++}catch(err){}}
   closeSheets();toast(t("restoredFrom")(n,j.me&&j.me!==me?j.me:""),false);
 });
 
